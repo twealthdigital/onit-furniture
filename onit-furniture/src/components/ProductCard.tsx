@@ -38,19 +38,37 @@ function Action({
   onClick: () => void
   children: ReactNode
 }) {
+  // Each click bumps the counter; the keyed elements below remount and replay their animation
+  const [tick, setTick] = useState(0)
   return (
     <button
       type="button"
       aria-pressed={pressed}
-      onClick={onClick}
+      onClick={() => {
+        setTick((t) => t + 1)
+        onClick()
+      }}
       className="group flex flex-col items-center"
       style={{ width: em(54), gap: em(5) }}
     >
       <span
-        className="grid place-items-center rounded-full bg-white/35 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.9),inset_0_-5px_9px_rgba(255,255,255,0.28),0_6px_14px_-8px_rgba(47,29,16,0.55)] ring-1 ring-white/55 transition group-hover:bg-white/70"
+        className={`relative grid place-items-center rounded-full ring-1 transition-[background-color,color,box-shadow,transform] duration-300 ease-out group-active:scale-90 ${
+          pressed
+            ? 'bg-[#2f1d10] text-[#f5eee0] shadow-[0_8px_18px_-8px_rgba(20,10,4,0.75)] ring-[#f5eee0]/60'
+            : 'bg-white/35 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.9),inset_0_-5px_9px_rgba(255,255,255,0.28),0_6px_14px_-8px_rgba(47,29,16,0.55)] ring-white/55 group-hover:bg-white/70'
+        }`}
         style={{ width: em(46), height: em(46) }}
       >
-        {children}
+        {tick > 0 && (
+          <span
+            key={`ring-${tick}`}
+            aria-hidden
+            className="action-ring pointer-events-none absolute inset-0 rounded-full ring-2 ring-[#2f1d10]/45"
+          />
+        )}
+        <span key={`icon-${tick}`} className={`grid place-items-center ${tick > 0 ? 'action-pop' : ''}`}>
+          {children}
+        </span>
       </span>
       <span className="font-semibold text-ink/70" style={{ fontSize: '0.69em' }}>
         {label}

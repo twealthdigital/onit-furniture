@@ -34,9 +34,7 @@
   }
 }
 
-/* Share dialog. The backdrop blurs and dims the page; the panel pops out of the centre with a small
-   liquid bounce and eases back in on close. The panel wrapper only moves (transform); its glass
-   layers fade separately because fading a parent would switch off the blur behind them. */
+/* Share dialog. The backdrop blurs and dims the page while the cream panel slides in. */
 .share-backdrop {
   background-color: rgba(28, 16, 8, 0.34);
   -webkit-backdrop-filter: blur(12px) saturate(1.1);
@@ -63,28 +61,16 @@
   }
 }
 
+/* Plain smooth slide: up from the bottom into the centre, and back down on close (no bounce) */
 .share-panel[data-state='in'] {
-  animation: share-rise-in 0.85s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+  animation: share-rise-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .share-panel[data-state='out'] {
-  animation: share-drop-out 0.4s cubic-bezier(0.5, 0, 0.9, 0.4) both;
+  animation: share-drop-out 0.38s cubic-bezier(0.55, 0, 0.8, 0.3) both;
 }
-/* Rises from below the screen up to the centre, overshoots a little, then settles */
 @keyframes share-rise-in {
-  0% {
+  from {
     transform: translateY(100vh);
-  }
-  58% {
-    transform: translateY(-3vh);
-  }
-  76% {
-    transform: translateY(1.2vh);
-  }
-  90% {
-    transform: translateY(-0.4vh);
-  }
-  100% {
-    transform: translateY(0);
   }
 }
 @keyframes share-drop-out {
@@ -93,21 +79,37 @@
   }
 }
 
-.share-fade[data-state='in'] {
-  animation: share-fade-in 0.3s ease-out both;
+/* Click effect for the Like / Save / Share buttons on the product card: the icon squashes and
+   springs back while a soft ring ripples out of the button */
+@keyframes action-pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(0.7);
+  }
+  70% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
-.share-fade[data-state='out'] {
-  animation: share-fade-out 0.4s ease-in both;
-}
-@keyframes share-fade-in {
+@keyframes action-ring {
   from {
+    transform: scale(0.9);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(1.75);
     opacity: 0;
   }
 }
-@keyframes share-fade-out {
-  to {
-    opacity: 0;
-  }
+.action-pop {
+  animation: action-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.action-ring {
+  animation: action-ring 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

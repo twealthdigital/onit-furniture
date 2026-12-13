@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Check, Copy, Facebook, Mail, MessageCircle, Send, Share2, Twitter, X } from 'lucide-react'
+import { Check, Copy, Facebook, Mail, MessageCircle, Send, Twitter, X } from 'lucide-react'
 import hero from '../assets/hero-chair-night.webp'
 
 // Must match the exit animation length in index.css
@@ -12,35 +12,23 @@ const BOX = { l: 0.425, w: 0.48, t: 0.18, h: 0.75 }
 const TITLE = 'Aria Lounge Chair'
 const PRICE = '₦485,000'
 
-const glassButton =
-  'grid place-items-center rounded-full bg-white/40 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.9),inset_0_-5px_9px_rgba(255,255,255,0.28),0_6px_14px_-8px_rgba(47,29,16,0.55)] ring-1 ring-white/60 transition group-hover:scale-105 group-hover:bg-white/75'
+const brownButton =
+  'grid place-items-center rounded-full bg-[#2f1d10] text-[#f5eee0] shadow-[0_8px_18px_-8px_rgba(20,10,4,0.7)] transition duration-200'
 
-function Target({
-  label,
-  href,
-  onClick,
-  children,
-}: {
-  label: string
-  href?: string
-  onClick?: () => void
-  children: ReactNode
-}) {
-  const inner = (
-    <>
-      <span className={`${glassButton} h-14 w-14`}>{children}</span>
+function Target({ label, href, children }: { label: string; href: string; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group flex flex-col items-center gap-1.5"
+      aria-label={`Share on ${label}`}
+    >
+      <span className={`${brownButton} h-14 w-14 group-hover:scale-105 group-active:scale-95`}>
+        {children}
+      </span>
       <span className="text-[11.5px] font-semibold text-ink/75">{label}</span>
-    </>
-  )
-  const cls = 'group flex flex-col items-center gap-1.5'
-  return href ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={cls} aria-label={`Share on ${label}`}>
-      {inner}
     </a>
-  ) : (
-    <button type="button" onClick={onClick} className={cls} aria-label={label}>
-      {inner}
-    </button>
   )
 }
 
@@ -80,7 +68,6 @@ export default function ShareDialog({ open, onClose }: { open: boolean; onClose:
   const url = window.location.href
   const text = `Check out the ${TITLE} (${PRICE}) at Onit Furniture`
   const enc = encodeURIComponent
-  const canNativeShare = typeof navigator !== 'undefined' && 'share' in navigator
   const state = closing ? 'out' : 'in'
 
   const copy = async () => {
@@ -105,20 +92,11 @@ export default function ShareDialog({ open, onClose }: { open: boolean; onClose:
     window.setTimeout(() => setCopied(false), 1800)
   }
 
-  const nativeShare = async () => {
-    try {
-      await navigator.share({ title: TITLE, text, url })
-    } catch {
-      /* share sheet dismissed */
-    }
-  }
-
   return createPortal(
     <div className="fixed inset-0 z-[120] grid place-items-center p-5">
       {/* Blurs and dims everything behind the dialog */}
       <div className="share-backdrop absolute inset-0" data-state={state} onClick={onClose} aria-hidden />
 
-      {/* Wrapper animates transform only; the glass layers fade on their own so the blur stays on */}
       <div
         ref={panelRef}
         role="dialog"
@@ -128,32 +106,26 @@ export default function ShareDialog({ open, onClose }: { open: boolean; onClose:
         data-state={state}
         className="share-panel relative w-[min(92vw,400px)] text-ink outline-none"
       >
-        {/* Liquid glass body */}
+        {/* Cream body */}
         <div
           aria-hidden
-          className="share-fade absolute inset-0 rounded-[40px] bg-[#fff7ea]/35 shadow-[0_30px_70px_-24px_rgba(20,10,4,0.65),inset_0_2px_2px_rgba(255,255,255,0.85),inset_0_-10px_22px_rgba(255,255,255,0.18)] ring-1 ring-white/60 backdrop-blur-[22px] backdrop-brightness-105 backdrop-saturate-[1.35]"
-          data-state={state}
-        />
-        <div
-          aria-hidden
-          className="share-fade pointer-events-none absolute inset-0 rounded-[40px] bg-gradient-to-br from-white/45 via-white/[0.04] to-white/20"
-          data-state={state}
+          className="absolute inset-0 rounded-[40px] bg-[#f5eee0] shadow-[0_30px_70px_-24px_rgba(20,10,4,0.65)]"
         />
 
-        <div className="share-fade relative p-6" data-state={state}>
+        <div className="relative p-6">
           <div className="flex items-center justify-between">
             <h2 className="text-[20px] font-extrabold tracking-[-0.02em]">Share this piece</h2>
             <button
               type="button"
               aria-label="Close"
               onClick={onClose}
-              className={`${glassButton} h-10 w-10 hover:scale-105 hover:bg-white/75`}
+              className={`${brownButton} h-10 w-10 hover:scale-105 active:scale-95`}
             >
               <X size={18} strokeWidth={2.4} />
             </button>
           </div>
 
-          <div className="mt-4 flex items-center gap-3 rounded-[26px] bg-white/35 p-2.5 ring-1 ring-white/50">
+          <div className="mt-4 flex items-center gap-3 rounded-[26px] bg-white/60 p-2.5">
             <div
               aria-hidden
               className="h-[64px] w-[74px] shrink-0 rounded-[18px] bg-[#2a1a10]"
@@ -187,14 +159,9 @@ export default function ShareDialog({ open, onClose }: { open: boolean; onClose:
             <Target label="Email" href={`mailto:?subject=${enc(TITLE)}&body=${enc(`${text}\n${url}`)}`}>
               <Mail size={22} />
             </Target>
-            {canNativeShare && (
-              <Target label="More" onClick={nativeShare}>
-                <Share2 size={22} />
-              </Target>
-            )}
           </div>
 
-          <div className="mt-5 flex items-center gap-2 rounded-full bg-white/40 p-1.5 pl-4 ring-1 ring-white/55">
+          <div className="mt-5 flex items-center gap-2 rounded-full bg-[#ebe0cb] p-1.5 pl-4">
             <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink/70">{url}</span>
             <button
               type="button"
