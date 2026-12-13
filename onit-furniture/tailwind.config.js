@@ -30,6 +30,15 @@ export default {
           '0%': { opacity: '0', transform: 'translateY(18px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
+        'cart-pop': {
+          '0%': { transform: 'scale(1)' },
+          '40%': { transform: 'scale(1.28)' },
+          '100%': { transform: 'scale(1)' },
+        },
+        'cart-ring': {
+          '0%': { strokeDashoffset: '283' },
+          '100%': { strokeDashoffset: '0' },
+        },
         settle: {
           '0%': { transform: 'scale(1.08)' },
           '100%': { transform: 'scale(1)' },
@@ -40,6 +49,8 @@ export default {
         pop: 'pop 0.18s ease-out both',
         slide: 'slide 0.9s cubic-bezier(0.22, 1, 0.36, 1) both',
         rise: 'rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both',
+        'cart-pop': 'cart-pop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both',
+        'cart-ring': 'cart-ring 1s cubic-bezier(0.65, 0, 0.35, 1) forwards',
         settle: 'settle 2.4s cubic-bezier(0.22, 1, 0.36, 1) both',
       },
     },

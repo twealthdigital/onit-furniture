@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { ArrowRight, Banknote, LayoutGrid, Sofa } from 'lucide-react'
+import { useState, type RefObject } from 'react'
+import { ArrowRight, Banknote, LayoutGrid, ShoppingBag, Sofa } from 'lucide-react'
 import Logo from './Logo'
 import FilterDropdown from './FilterDropdown'
 
@@ -24,7 +24,17 @@ function Cap({ side }: { side: 'l' | 'r' }) {
   )
 }
 
-export default function Header() {
+export default function Header({
+  cartOpen,
+  cartCount,
+  bump,
+  cartRef,
+}: {
+  cartOpen: boolean
+  cartCount: number
+  bump: number
+  cartRef: RefObject<HTMLButtonElement>
+}) {
   const [category, setCategory] = useState('Any')
   const [room, setRoom] = useState('Any')
   const [price, setPrice] = useState('₦300k to ₦1M')
@@ -77,18 +87,45 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Shop pill */}
-      <a
-        href="#shop"
-        className="glass group flex h-[60px] items-center gap-3 justify-self-end rounded-full px-7 text-[16px] font-bold text-ink transition hover:brightness-95 sm:px-9"
-      >
-        Shop
-        <ArrowRight
-          size={20}
-          strokeWidth={2.4}
-          className="transition-transform duration-300 group-hover:translate-x-1"
-        />
-      </a>
+      {/* Shop pill + cart: the cart slides in from the right edge and pushes Shop left, then slides back out when empty */}
+      <div className="flex items-center justify-self-end">
+        <a
+          href="#shop"
+          className="glass group flex h-[60px] items-center gap-3 rounded-full px-7 text-[16px] font-bold text-ink transition hover:brightness-95 sm:px-9"
+        >
+          Shop
+          <ArrowRight
+            size={20}
+            strokeWidth={2.4}
+            className="transition-transform duration-300 group-hover:translate-x-1"
+          />
+        </a>
+        <div
+          className="relative h-[60px] transition-[width,margin] duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+          style={{ width: cartOpen ? 60 : 0, marginLeft: cartOpen ? 12 : 0 }}
+        >
+          <button
+            ref={cartRef}
+            type="button"
+            aria-label={`Cart, ${cartCount} item${cartCount === 1 ? '' : 's'}`}
+            tabIndex={cartOpen ? 0 : -1}
+            className={`glass absolute left-0 top-0 grid h-[60px] w-[60px] place-items-center rounded-full text-ink transition-[transform,opacity] duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:brightness-95 ${
+              cartOpen ? 'translate-x-0 opacity-100' : 'pointer-events-none translate-x-[160px] opacity-0'
+            }`}
+          >
+            <span key={bump} className={bump ? 'animate-cart-pop' : ''}>
+              <ShoppingBag size={22} strokeWidth={2.2} />
+            </span>
+            <span
+              className={`absolute -right-0.5 -top-0.5 grid h-[22px] min-w-[22px] place-items-center rounded-full bg-[#2f1d10] text-[11px] font-bold text-[#f5eee0] ring-2 ring-[#f5eee0] transition-transform duration-300 ${
+                cartCount ? 'scale-100' : 'scale-0'
+              }`}
+            >
+              {cartCount || 1}
+            </span>
+          </button>
+        </div>
+      </div>
     </header>
   )
 }

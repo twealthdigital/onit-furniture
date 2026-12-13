@@ -58,10 +58,15 @@ function Action({
   )
 }
 
-export default function ProductCard() {
+export default function ProductCard({
+  status,
+  onToggleCart,
+}: {
+  status: 'idle' | 'loading' | 'added'
+  onToggleCart: () => void
+}) {
   const [liked, setLiked] = useState(false)
   const [saved, setSaved] = useState(false)
-  const [inCart, setInCart] = useState(false)
   const [copied, setCopied] = useState(false)
 
   const share = async () => {
@@ -208,18 +213,42 @@ export default function ProductCard() {
       {/* The round button in the bite: add to cart */}
       <button
         type="button"
-        aria-pressed={inCart}
-        onClick={() => setInCart((v) => !v)}
+        aria-pressed={status === 'added'}
+        aria-busy={status === 'loading'}
+        onClick={onToggleCart}
         className="absolute bottom-0 left-0 flex flex-col items-center justify-center rounded-full bg-[#2f1d10] text-[#f5eee0] shadow-[inset_0_2px_3px_rgba(255,255,255,0.28),inset_0_-5px_10px_rgba(0,0,0,0.35),0_10px_24px_-10px_rgba(20,10,4,0.7)] transition hover:scale-105"
         style={{ width: em(96), height: em(96), gap: em(4) }}
       >
-        {inCart ? (
+        {/* Smooth progress ring while the item is being added */}
+        {status === 'loading' && (
+          <svg
+            aria-hidden
+            viewBox="0 0 100 100"
+            className="pointer-events-none absolute inset-0 h-full w-full -rotate-90"
+          >
+            <circle
+              cx="50"
+              cy="50"
+              r="45"
+              fill="none"
+              stroke="#f5eee0"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeDasharray="283"
+              className="animate-cart-ring"
+            />
+          </svg>
+        )}
+        {status === 'added' ? (
           <Check style={{ width: '1.7em', height: '1.7em' }} />
         ) : (
-          <ShoppingBag style={{ width: '1.7em', height: '1.7em' }} />
+          <ShoppingBag
+            className={status === 'loading' ? 'animate-pulse' : ''}
+            style={{ width: '1.7em', height: '1.7em' }}
+          />
         )}
         <span className="font-semibold" style={{ fontSize: '0.72em' }}>
-          {inCart ? 'Added' : 'Add to cart'}
+          {status === 'added' ? 'Added' : status === 'loading' ? 'Adding…' : 'Add to cart'}
         </span>
       </button>
     </aside>
