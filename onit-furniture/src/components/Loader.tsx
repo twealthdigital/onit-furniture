@@ -8,8 +8,9 @@ const easeIn = (t: number) => t * t * t
 const seg = (t: number, s: number, d: number) => clamp((t - s) / d)
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
-// Timeline in ms
-const T = {
+// Timeline in ms, all stretched by K so everything breathes
+const K = 1.4
+const T0 = {
   dot: 300, // the dot pops in
   ringS: 300,
   ringD: 700, // the dot draws the ring
@@ -23,9 +24,14 @@ const T = {
   furnS: 2260, // F-U-R-N-I-T-U-R-E is written
   exitS: 2700,
   exitD: 300, // the dot slides away
-  flyS: 3080,
-  flyD: 760, // the logo shrinks and flies to the header
+  flyS: 3150, // short pause on the finished logo, then it flies to the header
 }
+const T = Object.fromEntries(Object.entries(T0).map(([k, v]) => [k, v * K])) as typeof T0
+const FLY_D = 1250 // the logo shrinks and flies to the header while the page waits behind a cream blur
+const LIFT_D = 1200 // once it has landed the cream blur melts away and the page enters
+
+const VEIL_A = 0.74 // how cream the page behind is while the logo flies
+const VEIL_BLUR = 14
 
 type Item = { el: SVGPathElement; s: number; d: number; len: number; inO: boolean }
 
@@ -34,12 +40,30 @@ type Item = { el: SVGPathElement; s: number; d: number; len: number; inO: boolea
  * dot writes "NIT" and "FURNITURE", slides away, and then the whole logo shrinks and flies into the
  * header logo (`[data-header-logo]`), where it stays.
  */
-export default function Loader({ onFly, onDone }: { onFly: () => void; onDone: () => void }) {
-  const bgRef = useRef<HTMLDivElement>(null)
+export default function Loader({
+  onFly,
+  onLanded,
+  onDone,
+}: {
+  onFly: () => void
+  onLanded: () => void
+  onDone: () => void
+}) {
+  const veilRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
-    const bg = bgRef.current!
+    const veil = veilRef.current!
+    const panel = panelRef.current!
+    const setVeil = (a: number, blur: number, panelA: number) => {
+      veil.style.background = `rgba(245,238,224,${a})`
+      const f = blur > 0.05 ? `blur(${blur}px)` : 'none'
+      veil.style.backdropFilter = f
+      veil.style.setProperty('-webkit-backdrop-filter', f)
+      panel.style.opacity = String(panelA)
+    }
+    setVeil(1, 0, 1)
     const box = boxRef.current!
     const svg = box.querySelector('svg') as SVGSVGElement
     let alive = true
@@ -89,13 +113,13 @@ export default function Loader({ onFly, onDone }: { onFly: () => void; onDone: (
     const chair = ['chair-back', 'chair-seat', 'chair-leg-rear'].map((id) =>
       prep(q(id), T.chairS, T.chairD, 8),
     )
-    const nitDur = [260, 170, 240]
-    const nitStart = [0, 190, 300]
+    const nitDur = [260, 170, 240].map((v) => v * K)
+    const nitStart = [0, 190, 300].map((v) => v * K)
     const nit = ['letter-n', 'letter-i', 'letter-t'].map((id, i) =>
       prep(q(id), T.nitS + nitStart[i], nitDur[i], 2),
     )
     const furn = Array.from(svg.querySelectorAll<SVGPathElement>('#furniture path')).map((el, i) =>
-      prep(el, T.furnS + i * 36, 230, 0.9),
+      prep(el, T.furnS + i * 36 * K, 230 * K, 0.9),
     )
     const all = [ring, arm, ...chair, ...nit, ...furn]
 
@@ -127,15 +151,15 @@ export default function Loader({ onFly, onDone }: { onFly: () => void; onDone: (
       // Mark slides aside, wordmark slides out
       const mv = easeIO(seg(t, T.moveS, T.moveD))
       svg.style.transform = `translateX(${dx * (1 - mv)}px)`
-      const nitX = -70 * (1 - easeOut(seg(t, T.moveS + 80, 620)))
-      const furnX = -70 * (1 - easeOut(seg(t, T.moveS + 160, 700)))
+      const nitX = -70 * (1 - easeOut(seg(t, T.moveS + 80 * K, 620 * K)))
+      const furnX = -70 * (1 - easeOut(seg(t, T.moveS + 160 * K, 700 * K)))
       nitG.style.transform = `translateX(${nitX}px)`
       furnG.style.transform = `translateX(${furnX}px)`
 
       // Draw every piece, then let its fill take over from the outline
       for (const it of all) {
         const p = prog(it, t)
-        const f = easeIO(seg(t, it.s + it.d - 60, 300))
+        const f = easeIO(seg(t, it.s + it.d - 60 * K, 300 * K))
         it.el.style.strokeDashoffset = String(1 - p)
         it.el.style.strokeOpacity = t < it.s ? '0' : String(1 - f)
         it.el.style.fillOpacity = String(f)
@@ -144,7 +168,7 @@ export default function Loader({ onFly, onDone }: { onFly: () => void; onDone: (
       // Where the dot is
       let x: number, y: number
       let sc = easeOut(seg(t, 0, T.dot))
-      let op = seg(t, 0, 180)
+      let op = seg(t, 0, 180 * K)
       const firstN = pointOf(nit[0], 0, nitX)
       if (t < T.armS) {
         ;({ x, y } = pointOf(ring, prog(ring, t), 0))
@@ -196,7 +220,7 @@ export default function Loader({ onFly, onDone }: { onFly: () => void; onDone: (
       await new Promise<void>((resolve) => {
         const loop = (now: number) => {
           if (!alive) return resolve()
-          const u = clamp((now - f0) / T.flyD)
+          const u = clamp((now - f0) / FLY_D)
           const e = easeIO(u)
           const target = document.querySelector('[data-header-logo]')?.getBoundingClientRect()
           if (target && target.width > 0) {
@@ -207,7 +231,27 @@ export default function Loader({ onFly, onDone }: { onFly: () => void; onDone: (
               height: lerp(S.height, target.height, e),
             })
           }
-          bg.style.opacity = String(1 - easeOut(clamp(u / 0.85)))
+          // The cream background turns into a soft cream blur over the page
+          const v = easeIO(clamp(u / 0.55))
+          setVeil(lerp(1, VEIL_A, v), VEIL_BLUR * v, 1 - v)
+          if (u < 1) raf = requestAnimationFrame(loop)
+          else resolve()
+        }
+        raf = requestAnimationFrame(loop)
+      })
+      if (!alive) return
+
+      // Landed: the header logo takes over, the page wakes up and the blur melts away
+      onLanded()
+      const l0 = performance.now()
+      await new Promise<void>((resolve) => {
+        const loop = (now: number) => {
+          if (!alive) return resolve()
+          const u = clamp((now - l0) / LIFT_D)
+          const e = easeIO(u)
+          setVeil(VEIL_A * (1 - e), VEIL_BLUR * (1 - e), 0)
+          const target = document.querySelector('[data-header-logo]')?.getBoundingClientRect()
+          if (target && target.width > 0) place(target)
           if (u < 1) raf = requestAnimationFrame(loop)
           else resolve()
         }
@@ -227,7 +271,13 @@ export default function Loader({ onFly, onDone }: { onFly: () => void; onDone: (
 
   return (
     <div aria-hidden className="fixed inset-0 z-[200]">
-      <div ref={bgRef} className="absolute inset-0 bg-[#f5eee0]" />
+      {/* Cream veil: solid at first, then a soft cream blur over the page */}
+      <div ref={veilRef} className="absolute inset-0" />
+      {/* Rounded-edge panel, same shape as the page frame it is about to become */}
+      <div
+        ref={panelRef}
+        className="absolute inset-[4px] rounded-[28px] bg-[radial-gradient(ellipse_at_50%_45%,#fcf8ee_0%,#f6efdf_70%,#f1e7d3_100%)] shadow-[inset_0_0_90px_rgba(47,29,16,0.07)] sm:rounded-[40px] lg:rounded-[56px]"
+      />
       <div
         ref={boxRef}
         className="absolute text-ink [&>svg]:block [&>svg]:h-auto [&>svg]:w-full [&>svg]:overflow-visible"

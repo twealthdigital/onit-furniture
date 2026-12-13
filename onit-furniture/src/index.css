@@ -33,3 +33,9 @@
     transform: translateY(calc(100% + 20px));
   }
 }
+
+/* While the logo flies to the header, the page behind it waits: everything except the header holds
+   its entrance animation, and plays it the moment the logo lands. */
+html[data-intro-hold] main :where(*):not(header):not(header *) {
+  animation-play-state: paused !important;
+}
