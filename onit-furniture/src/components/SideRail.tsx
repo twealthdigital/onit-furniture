@@ -101,27 +101,29 @@ export default function SideRail() {
       </div>
 
       <div className="flex flex-col">
-        {/* Pill 2: profile + alerts */}
-        <div className="pointer-events-auto relative flex w-[92px] flex-col items-center gap-2 rounded-r-[32px] bg-[#f5eee0] py-3.5">
-          <Fillet pos="top" r={34} />
-          <button
-            type="button"
-            aria-label="Profile"
-            className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#a2693c] to-[#5b3720] text-[#f5eee0] ring-[3px] ring-white transition hover:brightness-110"
-          >
-            <User size={20} strokeWidth={2} />
-          </button>
-          <button
-            type="button"
-            aria-label="Notifications"
-            className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full bg-[#ebe0cb] text-ink/60 transition hover:bg-[#e4d7bd] hover:text-ink"
-          >
-            <Bell size={18} strokeWidth={1.9} />
-          </button>
+        {/* Profile + alerts: two standalone circles inside one shared capsule */}
+        <div className="pointer-events-auto mb-3 flex w-[92px] justify-center">
+          <div className="flex flex-col items-center gap-2 rounded-full bg-[#f5eee0] p-2 shadow-[0_12px_26px_-12px_rgba(47,29,16,0.6)]">
+            <button
+              type="button"
+              aria-label="Profile"
+              className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#a2693c] to-[#5b3720] text-[#f5eee0] ring-[3px] ring-white transition hover:brightness-110"
+            >
+              <User size={20} strokeWidth={2} />
+            </button>
+            <button
+              type="button"
+              aria-label="Notifications"
+              className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[#ebe0cb] text-ink/60 transition hover:bg-[#e4d7bd] hover:text-ink"
+            >
+              <Bell size={18} strokeWidth={1.9} />
+            </button>
+          </div>
         </div>
 
         {/* Pill 3: settings + theme, then the sweep into the bottom edge */}
         <div className="pointer-events-auto relative flex w-[100px] flex-col items-center gap-2 rounded-tr-[32px] bg-[#f5eee0] py-3.5">
+          <Fillet pos="top" r={12} />
           <Round icon={Settings} label="Settings" />
           <div className="flex flex-col gap-1 rounded-full bg-[#ebe0cb] p-1">
             <Round
