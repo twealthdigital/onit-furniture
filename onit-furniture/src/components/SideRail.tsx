@@ -83,11 +83,11 @@ export default function SideRail() {
   return (
     <nav
       aria-label="Main"
-      className="pointer-events-none absolute bottom-0 left-0 top-[92px] z-20 hidden animate-slide flex-col justify-between xl:flex"
+      className="pointer-events-none absolute bottom-0 left-0 top-[clamp(104px,16vh,150px)] z-20 hidden animate-slide flex-col justify-between xl:flex"
       style={{ animationDelay: '0.5s' }}
     >
       {/* Standalone round buttons: no shared background, each floats on its own */}
-      <div className="pointer-events-auto flex w-[92px] flex-col items-center gap-3">
+      <div className="pointer-events-auto flex w-[92px] flex-col items-center gap-2.5">
         {nav.map(({ id, label, icon }) => (
           <Round
             key={id}
@@ -95,7 +95,7 @@ export default function SideRail() {
             label={label}
             active={page === id}
             onClick={() => setPage(id)}
-            size="h-[46px] w-[46px]"
+            size="h-[44px] w-[44px]"
           />
         ))}
       </div>
@@ -114,7 +114,7 @@ export default function SideRail() {
           <button
             type="button"
             aria-label="Notifications"
-            className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full text-ink transition hover:bg-ink/10"
+            className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full bg-[#ebe0cb] text-ink/60 transition hover:bg-[#e4d7bd] hover:text-ink"
           >
             <Bell size={18} strokeWidth={1.9} />
           </button>
