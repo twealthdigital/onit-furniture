@@ -15,6 +15,7 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
   const [cartCount, setCartCount] = useState(0)
   const [bump, setBump] = useState(0)
   const [panelOpen, setPanelOpen] = useState(false)
+  const [searchLift, setSearchLift] = useState(false)
   const cartRef = useRef<HTMLButtonElement>(null)
   const captureRef = useRef<MaskCaptureHandle>(null)
   const frameRef = useRef<HTMLDivElement>(null)
@@ -88,7 +89,7 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/25" />
 
-        <HeroText />
+        <HeroText lifted={searchLift} />
         <InfoCard />
         <ProductCard status={status} onToggleCart={toggleCart} />
         <Header
@@ -117,7 +118,7 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
       />
       <MaskCapture ref={captureRef} />
       {/* Rail sits in front of the left and bottom frame line */}
-      <SideRail />
+      <SideRail onSearchLift={setSearchLift} />
     </main>
   )
 }
