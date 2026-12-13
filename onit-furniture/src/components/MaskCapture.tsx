@@ -46,10 +46,18 @@ const MaskCapture = forwardRef<MaskCaptureHandle>(function MaskCapture(_, ref) {
       const ih = img.naturalHeight * sc
       const ox = frame.left + (frame.width - iw) * 0.65
       const oy = frame.top + (frame.height - ih) * 0.5
-      const cw = frame.width * 0.33
-      const ch = frame.height * 0.78
-      const cx = frame.left + frame.width * 0.655
-      const cy = frame.top + frame.height * 0.1
+      // The chair's box measured on the photo itself (fractions of the image, with a little air
+      // around it), so the mask hugs the whole chair on any screen size instead of a fixed spot.
+      const CHAIR = { l: 0.425, r: 0.905, t: 0.18, b: 0.93 }
+      const pad = 8
+      const minX = Math.max(frame.left, ox + CHAIR.l * iw)
+      const maxX = Math.min(frame.right, ox + CHAIR.r * iw)
+      const minY = Math.max(frame.top, oy + CHAIR.t * ih)
+      const maxY = Math.min(frame.bottom, oy + CHAIR.b * ih)
+      const cx = Math.max(frame.left + pad, minX)
+      const cy = Math.max(frame.top + pad, minY)
+      const cw = Math.min(frame.right - pad, maxX) - cx
+      const ch = Math.min(frame.bottom - pad, maxY) - cy
       const c0x = cx + cw / 2 - ox // image pixel at the centre of the chair crop
       const c0y = cy + ch / 2 - oy
 
