@@ -105,12 +105,6 @@ export default function SideRail({
         <div className="pointer-events-auto relative flex w-[100px] flex-col items-center gap-2 rounded-t-[48px] bg-cream py-3.5">
           <Round icon={Settings} label="Settings" />
           <div className="relative flex flex-col gap-1 rounded-full bg-cream2 p-1">
-            {/* One highlight circle that glides between moon and sun */}
-            <span
-              aria-hidden
-              className="theme-knob absolute left-1 top-1 h-[38px] w-[38px] rounded-full bg-hi shadow-[0_6px_14px_-6px_rgba(47,29,16,0.45)] transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]"
-              style={{ transform: `translateY(${mode === 'dark' ? 0 : 42}px)` }}
-            />
             {(
               [
                 ['dark', Moon, 'Dark mode'],
@@ -123,13 +117,26 @@ export default function SideRail({
                 aria-label={label}
                 aria-pressed={mode === target}
                 onClick={() => setMode(target)}
-                className={`relative grid h-[38px] w-[38px] place-items-center rounded-full ${
+                className={`group relative grid h-[38px] w-[38px] place-items-center rounded-full ${
                   mode === target ? 'text-ink' : 'text-ink/60 hover:text-ink'
                 }`}
               >
-                <Icon size={18} strokeWidth={mode === target ? 2.3 : 1.9} />
+                {/* Resting circle under each icon; the knob glides over it */}
+                <span
+                  aria-hidden
+                  className={`absolute inset-0 rounded-full bg-cream shadow-[0_6px_14px_-8px_rgba(47,29,16,0.5)] ${
+                    mode === target ? 'opacity-0' : 'group-hover:bg-hi'
+                  }`}
+                />
+                <Icon size={18} strokeWidth={mode === target ? 2.3 : 1.9} className="relative z-20" />
               </button>
             ))}
+            {/* One highlight circle that glides between moon and sun */}
+            <span
+              aria-hidden
+              className="theme-knob pointer-events-none absolute left-1 top-1 z-10 h-[38px] w-[38px] rounded-full bg-hi shadow-[0_6px_14px_-6px_rgba(47,29,16,0.45)] transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]"
+              style={{ transform: `translateY(${mode === 'dark' ? 0 : 42}px)` }}
+            />
           </div>
         </div>
         <svg

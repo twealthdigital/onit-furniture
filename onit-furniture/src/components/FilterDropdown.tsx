@@ -50,7 +50,7 @@ export default function FilterDropdown({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex items-start gap-2 rounded-2xl px-2.5 py-1.5 text-left transition hover:bg-cream2"
+        className="flex items-start gap-2 rounded-2xl px-2.5 py-1.5 text-left transition hover:bg-hi/50"
       >
         <Icon size={16} strokeWidth={1.8} className="mt-[2px] hidden shrink-0 text-ink sm:block" />
         <span className="flex flex-col leading-tight">
