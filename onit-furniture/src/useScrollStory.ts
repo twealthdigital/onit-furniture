@@ -113,10 +113,11 @@ export function useScrollStory(
       const q = pill?.getBoundingClientRect()
       if (q && q.width > 2) {
         const qTop = Math.max(0, q.top - f.top)
-        const left = Math.max(0, q.left - f.left)
+        // (may be negative: the pill sits over the frame line, so the sheet starts there too)
+        const left = q.left - f.left
         const right = Math.max(0, f.right - q.right)
         const bottom = Math.max(0, f.bottom - q.bottom)
-        sheetC.style.clipPath = `inset(${qTop * (1 - cs)}px ${right}px ${bottom}px ${left}px round 0px ${52 * k}px 0px 0px)`
+        sheetC.style.clipPath = `inset(${qTop * (1 - cs)}px ${right}px ${bottom}px ${left}px round ${52 * (1 - cs)}px ${52 * k}px 0px 0px)`
         sheetC.style.visibility = 'visible'
       } else {
         sheetC.style.visibility = 'hidden'
