@@ -49,6 +49,14 @@ const nav: { id: string; label: string; icon: LucideIcon }[] = [
   { id: 'chat', label: 'Messages', icon: MessageSquare },
 ]
 
+// Thin strip following the screen's bottom-left corner, measured from that corner.
+// It is cut out of the cream so the photo shows along the edge; the cream shape itself is unchanged.
+const EDGE =
+  'M2.0 -132.0 2.1 -128.2 2.4 -124.4 2.6 -120.6 2.9 -116.8 3.2 -113.0 3.4 -109.2 3.8 -105.4 4.1 -101.6 4.4 -97.8 4.7 -94.0 5.0 -90.2 5.4 -86.4 5.7 -82.6 6.0 -78.8 6.3 -75.0 6.6 -71.2 6.9 -67.4 7.1 -63.6 7.4 -59.8 7.6 -56.0 7.9 -53.5 8.2 -51.0 8.7 -48.5 9.3 -46.1 10.0 -43.7 10.8 -41.3 11.7 -39.0 12.8 -36.8 13.9 -34.6 15.2 -32.4 16.5 -30.3 17.9 -28.3 19.5 -26.4 21.1 -24.5 22.8 -22.8 24.5 -21.1 26.4 -19.5 28.3 -17.9 30.3 -16.5 32.4 -15.2 34.6 -13.9 36.8 -12.8 39.0 -11.7 41.3 -10.8 43.7 -10.0 46.1 -9.3 48.5 -8.7 51.0 -8.2 53.5 -7.9 56.0 -7.6 59.8 -7.4 63.6 -7.1 67.4 -6.9 71.2 -6.6 75.0 -6.3 78.8 -6.0 82.6 -5.7 86.4 -5.4 90.2 -5.0 94.0 -4.7 97.8 -4.4 101.6 -4.1 105.4 -3.8 109.2 -3.4 113.0 -3.2 116.8 -2.9 120.6 -2.6 124.4 -2.4 128.2 -2.1 132.0 -2.0V0H56A56 56 0 0 1 0 -56V-132Z'
+const EDGE_MASK = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -213 210 213' preserveAspectRatio='none'><path fill-rule='evenodd' d='M0 -213H210V0H0Z${EDGE}'/></svg>`,
+)}")`
+
 // Left rail: standalone round buttons at the top; below them two cream pills that grow out
 // of the wall (big concave blends) and a deep curve that sweeps into the bottom edge. Desktop only, like the header notch.
 export default function SideRail() {
@@ -74,8 +82,15 @@ export default function SideRail() {
         ))}
       </div>
 
-      {/* The big bottom-left radius is wider than the screen corner, so the photo shows through there */}
-      <div className="flex flex-col overflow-hidden rounded-bl-[110px]">
+      <div
+        className="flex flex-col"
+        style={{
+          maskImage: EDGE_MASK,
+          WebkitMaskImage: EDGE_MASK,
+          maskSize: '100% 100%',
+          WebkitMaskSize: '100% 100%',
+        }}
+      >
         {/* Profile, alerts and settings share one pill, then the sweep into the bottom edge */}
         <div className="pointer-events-auto relative -mb-11 flex w-[100px] flex-col items-center gap-2.5 rounded-t-[50px] bg-[#f5eee0] pb-2 pt-3.5">
           <button
