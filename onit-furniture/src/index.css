@@ -46,7 +46,7 @@
   animation: share-backdrop-in 0.5s ease both;
 }
 .share-backdrop[data-state='out'] {
-  animation: share-backdrop-out 0.3s ease both;
+  animation: share-backdrop-out 0.4s ease both;
 }
 @keyframes share-backdrop-in {
   from {
@@ -64,39 +64,40 @@
 }
 
 .share-panel[data-state='in'] {
-  animation: share-pop-in 0.8s ease-out both;
+  animation: share-rise-in 0.85s cubic-bezier(0.22, 0.8, 0.3, 1) both;
 }
 .share-panel[data-state='out'] {
-  animation: share-pop-out 0.3s cubic-bezier(0.4, 0, 1, 1) both;
+  animation: share-drop-out 0.4s cubic-bezier(0.5, 0, 0.9, 0.4) both;
 }
-@keyframes share-pop-in {
+/* Rises from below the screen up to the centre, overshoots a little, then settles */
+@keyframes share-rise-in {
   0% {
-    transform: scale(0.5, 0.5);
+    transform: translateY(100vh);
   }
-  38% {
-    transform: scale(1.07, 0.95);
+  58% {
+    transform: translateY(-3vh);
   }
-  60% {
-    transform: scale(0.97, 1.03);
+  76% {
+    transform: translateY(1.2vh);
   }
-  80% {
-    transform: scale(1.01, 0.995);
+  90% {
+    transform: translateY(-0.4vh);
   }
   100% {
-    transform: scale(1, 1);
+    transform: translateY(0);
   }
 }
-@keyframes share-pop-out {
+@keyframes share-drop-out {
   to {
-    transform: scale(0.86, 0.86);
+    transform: translateY(100vh);
   }
 }
 
 .share-fade[data-state='in'] {
-  animation: share-fade-in 0.28s ease-out both;
+  animation: share-fade-in 0.3s ease-out both;
 }
 .share-fade[data-state='out'] {
-  animation: share-fade-out 0.26s ease-in both;
+  animation: share-fade-out 0.4s ease-in both;
 }
 @keyframes share-fade-in {
   from {

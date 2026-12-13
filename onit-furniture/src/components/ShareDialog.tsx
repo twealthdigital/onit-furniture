@@ -4,7 +4,7 @@ import { Check, Copy, Facebook, Mail, MessageCircle, Send, Share2, Twitter, X } 
 import hero from '../assets/hero-chair-night.webp'
 
 // Must match the exit animation length in index.css
-const EXIT_MS = 300
+const EXIT_MS = 400
 
 // Chair box on the photo (fractions of the image), used for the thumbnail crop
 const BOX = { l: 0.425, w: 0.48, t: 0.18, h: 0.75 }

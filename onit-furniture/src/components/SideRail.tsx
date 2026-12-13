@@ -64,7 +64,7 @@ export default function SideRail() {
     >
       {/* Standalone round buttons: no shared background, each floats on its own */}
       <div
-        className="pointer-events-auto mt-[clamp(28px,10vh,96px)] flex w-[104px] flex-col pl-1 items-center gap-2.5"
+        className="pointer-events-auto mt-[clamp(28px,10vh,96px)] flex w-[104px] flex-col pl-1 items-center gap-[clamp(14px,3.2vh,26px)]"
         onMouseLeave={() => setHover(null)}
       >
         {nav.map(({ id, label, icon }, i) => {
