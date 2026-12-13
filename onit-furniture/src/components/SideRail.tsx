@@ -49,23 +49,8 @@ const nav: { id: string; label: string; icon: LucideIcon }[] = [
   { id: 'chat', label: 'Messages', icon: MessageSquare },
 ]
 
-// Concave corner that melts the container's foot into the bottom edge
-function Foot({ side }: { side: 'l' | 'r' }) {
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 20 20"
-      className={`absolute bottom-0 block h-5 w-5 ${
-        side === 'l' ? 'right-[calc(100%-1px)]' : 'left-[calc(100%-1px)] [transform:scaleX(-1)]'
-      }`}
-    >
-      <path d="M20 0V20H0A20 20 0 0 0 20 0Z" fill={CREAM} />
-    </svg>
-  )
-}
-
-// Left rail: standalone round buttons at the top; below them one standalone cream container
-// (same shape language as the info card) that blends only into the ground. Desktop only, like the header notch.
+// Left rail: standalone round buttons at the top; below them two cream pills that grow out
+// of the wall (big concave blends) and a deep curve that sweeps into the bottom edge. Desktop only, like the header notch.
 export default function SideRail() {
   const [page, setPage] = useState('home')
 
@@ -76,7 +61,7 @@ export default function SideRail() {
       style={{ animationDelay: '0.5s' }}
     >
       {/* Standalone round buttons: no shared background, each floats on its own */}
-      <div className="pointer-events-auto mt-[clamp(28px,10vh,96px)] flex w-[112px] flex-col items-center gap-2.5">
+      <div className="pointer-events-auto mt-[clamp(28px,10vh,96px)] flex w-[100px] flex-col items-center gap-2.5">
         {nav.map(({ id, label, icon }) => (
           <Round
             key={id}
@@ -89,31 +74,38 @@ export default function SideRail() {
         ))}
       </div>
 
-      {/* Standalone container: rounded top, flat on the ground, concave feet blend into the bottom edge only */}
-      <div className="pointer-events-auto relative ml-5 flex w-[72px] flex-col items-center gap-2.5 rounded-t-[36px] bg-[#f5eee0] pb-4 pt-3.5">
-        <Foot side="l" />
-        <Foot side="r" />
-        <button
-          type="button"
-          aria-label="Profile"
-          className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#a2693c] to-[#5b3720] text-[#f5eee0] ring-[3px] ring-white transition hover:brightness-110"
+      <div className="flex flex-col">
+        {/* Profile, alerts and settings share one pill, then the sweep into the bottom edge */}
+        <div className="pointer-events-auto relative -mb-11 flex w-[100px] flex-col items-center gap-2.5 rounded-t-[50px] bg-[#f5eee0] pb-2 pt-3.5">
+          <button
+            type="button"
+            aria-label="Profile"
+            className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#a2693c] to-[#5b3720] text-[#f5eee0] ring-[3px] ring-white transition hover:brightness-110"
+          >
+            <User size={20} strokeWidth={2} />
+          </button>
+          <button
+            type="button"
+            aria-label="Notifications"
+            className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[#ebe0cb] text-ink/60 transition hover:bg-[#e4d7bd] hover:text-ink"
+          >
+            <Bell size={18} strokeWidth={1.9} />
+          </button>
+          <button
+            type="button"
+            aria-label="Settings"
+            className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[#ebe0cb] text-ink/60 transition hover:bg-[#e4d7bd] hover:text-ink"
+          >
+            <Settings size={18} strokeWidth={1.9} />
+          </button>
+        </div>
+        <svg
+          aria-hidden
+          viewBox="0 0 241 78"
+          className="pointer-events-none -mt-px block h-[78px] w-[241px]"
         >
-          <User size={20} strokeWidth={2} />
-        </button>
-        <button
-          type="button"
-          aria-label="Notifications"
-          className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[#ebe0cb] text-ink/60 transition hover:bg-[#e4d7bd] hover:text-ink"
-        >
-          <Bell size={18} strokeWidth={1.9} />
-        </button>
-        <button
-          type="button"
-          aria-label="Settings"
-          className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[#ebe0cb] text-ink/60 transition hover:bg-[#e4d7bd] hover:text-ink"
-        >
-          <Settings size={18} strokeWidth={1.9} />
-        </button>
+          <path d="M0 0H100A92 92 0 0 0 240.8 78H0Z" fill={CREAM} />
+        </svg>
       </div>
     </nav>
   )

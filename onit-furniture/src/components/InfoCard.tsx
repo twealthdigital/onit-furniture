@@ -29,15 +29,14 @@ function Foot({ side }: { side: 'l' | 'r' }) {
 export default function InfoCard() {
   return (
     <aside
-      className="absolute bottom-0 left-[148px] z-20 hidden animate-rise xl:block"
+      className="absolute bottom-0 left-[114px] z-20 hidden animate-rise xl:block"
       style={{
-        width: 'min(518px, calc(min(43.8vw, 65vw - 37.7vh) - 172px))',
+        width: 'min(518px, calc(min(43.8vw, 65vw - 37.7vh) - 138px))',
         animationDelay: '0.65s',
       }}
     >
-      <Foot side="l" />
-      <Foot side="r" />
-      <div className="rounded-t-[64px] bg-[#f5eee0] px-[clamp(1.4rem,2vw,2.2rem)] pb-[clamp(1.3rem,1.9vw,2.1rem)] pt-[clamp(1.3rem,1.9vw,2.1rem)]">
+            <Foot side="r" />
+      <div className="rounded-t-[64px] rounded-bl-[78px] bg-[#f5eee0] px-[clamp(1.4rem,2vw,2.2rem)] pb-[clamp(1.3rem,1.9vw,2.1rem)] pt-[clamp(1.3rem,1.9vw,2.1rem)]">
         <h2 className="text-[clamp(1.05rem,1.25vw,1.45rem)] font-bold tracking-[-0.01em] text-ink">
           Find The Perfect Piece
         </h2>
