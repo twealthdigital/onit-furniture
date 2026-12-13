@@ -50,18 +50,18 @@ export default function FilterDropdown({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-2.5 rounded-2xl px-3 py-1.5 text-left transition hover:bg-white/50"
+        className="flex items-center gap-3 rounded-2xl px-3 py-1.5 text-left transition hover:bg-white/50"
       >
-        <Icon size={18} strokeWidth={2} className="hidden shrink-0 text-ink/70 sm:block" />
+        <Icon size={22} strokeWidth={1.9} className="hidden shrink-0 text-ink sm:block" />
         <span className="flex flex-col leading-tight">
-          <span className="text-[11px] font-medium text-muted">{label}</span>
-          <span className="whitespace-nowrap text-[14px] font-bold text-ink sm:text-[15px]">
+          <span className="text-[12px] font-semibold text-ink/65">{label}</span>
+          <span className="whitespace-nowrap text-[15px] font-extrabold text-ink sm:text-[17px]">
             {value}
           </span>
         </span>
         <ChevronDown
-          size={16}
-          strokeWidth={2.4}
+          size={18}
+          strokeWidth={2.6}
           className={`ml-0.5 shrink-0 text-ink transition-transform duration-200 ${
             open ? 'rotate-180' : ''
           }`}
