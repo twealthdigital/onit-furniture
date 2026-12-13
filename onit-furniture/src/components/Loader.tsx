@@ -5,11 +5,13 @@ const clamp = (t: number) => Math.min(1, Math.max(0, t))
 const easeIO = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
 const easeIn = (t: number) => t * t * t
+// Softer ease for the drawing itself (slow start, slow finish, no rush in the middle)
+const easeSine = (t: number) => (1 - Math.cos(Math.PI * t)) / 2
 const seg = (t: number, s: number, d: number) => clamp((t - s) / d)
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
 // Timeline in ms, all stretched by K so everything breathes
-const K = 1.4
+const K = 1.9
 const T0 = {
   dot: 300, // the dot pops in
   ringS: 300,
@@ -24,15 +26,16 @@ const T0 = {
   furnS: 2260, // F-U-R-N-I-T-U-R-E is written
   exitS: 2700,
   exitD: 300, // the dot slides away
-  flyS: 3150, // short pause on the finished logo, then it flies to the header
+  flyS: 3200, // short pause on the finished logo, then the screen closes in around it
 }
 const T = Object.fromEntries(Object.entries(T0).map(([k, v]) => [k, v * K])) as typeof T0
-const FLY_D = 1250 // the logo shrinks and flies to the header while the page waits behind a cream blur
-const LIFT_D = 1200 // once it has landed the cream blur melts away and the page enters
+// After the drawing: the screen closes in around the logo, then the logo (in its container) moves up
+const P1_D = 1300 // whole screen -> rounded container around the logo
+const P1_HOLD = 350
+const P2_D = 1700 // container + logo move to the header logo
+const ENTER_D = 1100 // the website comes in
 
-const VEIL_A = 0.74 // how cream the page behind is while the logo flies
-const VEIL_BLUR = 14
-
+type Rect = { left: number; top: number; width: number; height: number; r: number }
 type Item = { el: SVGPathElement; s: number; d: number; len: number; inO: boolean }
 
 /**
@@ -40,30 +43,16 @@ type Item = { el: SVGPathElement; s: number; d: number; len: number; inO: boolea
  * dot writes "NIT" and "FURNITURE", slides away, and then the whole logo shrinks and flies into the
  * header logo (`[data-header-logo]`), where it stays.
  */
-export default function Loader({
-  onFly,
-  onLanded,
-  onDone,
-}: {
-  onFly: () => void
-  onLanded: () => void
-  onDone: () => void
-}) {
-  const veilRef = useRef<HTMLDivElement>(null)
-  const panelRef = useRef<HTMLDivElement>(null)
+export default function Loader({ onLanded, onDone }: { onLanded: () => void; onDone: () => void }) {
+  const backRef = useRef<HTMLDivElement>(null)
+  const cardRef = useRef<HTMLDivElement>(null)
+  const sheenRef = useRef<HTMLDivElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
-    const veil = veilRef.current!
-    const panel = panelRef.current!
-    const setVeil = (a: number, blur: number, panelA: number) => {
-      veil.style.background = `rgba(245,238,224,${a})`
-      const f = blur > 0.05 ? `blur(${blur}px)` : 'none'
-      veil.style.backdropFilter = f
-      veil.style.setProperty('-webkit-backdrop-filter', f)
-      panel.style.opacity = String(panelA)
-    }
-    setVeil(1, 0, 1)
+    const back = backRef.current!
+    const card = cardRef.current!
+    const sheen = sheenRef.current!
     const box = boxRef.current!
     const svg = box.querySelector('svg') as SVGSVGElement
     let alive = true
@@ -86,6 +75,15 @@ export default function Loader({
     }
     place(S)
     svg.style.transform = 'none'
+
+    // The rounded-edge screen (same corner radius as the page frame)
+    const R0 = window.innerWidth >= 1024 ? 56 : window.innerWidth >= 640 ? 40 : 28
+    const A: Rect = { left: 8, top: 8, width: window.innerWidth - 16, height: window.innerHeight - 16, r: R0 }
+    card.style.left = `${A.left}px`
+    card.style.top = `${A.top}px`
+    card.style.width = `${A.width}px`
+    card.style.height = `${A.height}px`
+    card.style.borderRadius = `${A.r}px`
 
     // Centre the mark (ring + chair) on screen to start with
     const letterO = svg.querySelector('#letter-o') as SVGGElement
@@ -140,7 +138,7 @@ export default function Loader({
         ? { x: oM.a * pt.x + oM.e, y: oM.d * pt.y + oM.f }
         : { x: pt.x + gx, y: pt.y }
     }
-    const prog = (it: Item, t: number) => easeIO(seg(t, it.s, it.d))
+    const prog = (it: Item, t: number) => easeSine(seg(t, it.s, it.d))
     const lastStarted = (items: Item[], t: number) => {
       let k = 0
       items.forEach((it, i) => t >= it.s && (k = i))
@@ -149,7 +147,7 @@ export default function Loader({
 
     const frame = (t: number) => {
       // Mark slides aside, wordmark slides out
-      const mv = easeIO(seg(t, T.moveS, T.moveD))
+      const mv = easeSine(seg(t, T.moveS, T.moveD))
       svg.style.transform = `translateX(${dx * (1 - mv)}px)`
       const nitX = -70 * (1 - easeOut(seg(t, T.moveS + 80 * K, 620 * K)))
       const furnX = -70 * (1 - easeOut(seg(t, T.moveS + 160 * K, 700 * K)))
@@ -174,7 +172,7 @@ export default function Loader({
         ;({ x, y } = pointOf(ring, prog(ring, t), 0))
       } else if (t < T.nitS) {
         const a = pointOf(arm, prog(arm, t), 0)
-        const travel = easeIO(seg(t, T.armS + T.armD, T.nitS - T.armS - T.armD))
+        const travel = easeSine(seg(t, T.armS + T.armD, T.nitS - T.armS - T.armD))
         x = lerp(a.x, firstN.x, travel)
         y = lerp(a.y, firstN.y, travel)
       } else if (t < T.furnS) {
@@ -211,52 +209,76 @@ export default function Loader({
       })
       if (!alive) return
 
-      // Mount the page underneath, then fly the logo to the header logo (tracked every frame,
-      // because the header is still dropping in)
-      onFly()
-      await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())))
-      if (!alive) return
-      const f0 = performance.now()
-      await new Promise<void>((resolve) => {
-        const loop = (now: number) => {
-          if (!alive) return resolve()
-          const u = clamp((now - f0) / FLY_D)
-          const e = easeIO(u)
-          const target = document.querySelector('[data-header-logo]')?.getBoundingClientRect()
-          if (target && target.width > 0) {
-            place({
-              left: lerp(S.left, target.left, e),
-              top: lerp(S.top, target.top, e),
-              width: lerp(S.width, target.width, e),
-              height: lerp(S.height, target.height, e),
-            })
+      // 1. The whole screen turns into a rounded container around the logo
+      const lerpR = (a: Rect, b: Rect, e: number): Rect => ({
+        left: lerp(a.left, b.left, e),
+        top: lerp(a.top, b.top, e),
+        width: lerp(a.width, b.width, e),
+        height: lerp(a.height, b.height, e),
+        r: lerp(a.r, b.r, e),
+      })
+      const placeCard = (r: Rect) => {
+        card.style.left = `${r.left}px`
+        card.style.top = `${r.top}px`
+        card.style.width = `${r.width}px`
+        card.style.height = `${r.height}px`
+        card.style.borderRadius = `${r.r}px`
+      }
+      const animate = (dur: number, step: (e: number) => void) =>
+        new Promise<void>((resolve) => {
+          const a0 = performance.now()
+          const loop = (now: number) => {
+            if (!alive) return resolve()
+            const u = clamp((now - a0) / dur)
+            step(easeIO(u))
+            if (u < 1) raf = requestAnimationFrame(loop)
+            else resolve()
           }
-          // The cream background turns into a soft cream blur over the page
-          const v = easeIO(clamp(u / 0.55))
-          setVeil(lerp(1, VEIL_A, v), VEIL_BLUR * v, 1 - v)
-          if (u < 1) raf = requestAnimationFrame(loop)
-          else resolve()
-        }
-        raf = requestAnimationFrame(loop)
+          raf = requestAnimationFrame(loop)
+        })
+
+      const padX = Math.min(S.width * 0.2, (window.innerWidth - 24 - S.width) / 2)
+      const padY = S.height * 0.3
+      const C1: Rect = {
+        left: S.left - padX,
+        top: S.top - padY,
+        width: S.width + padX * 2,
+        height: S.height + padY * 2,
+        r: (S.height + padY * 2) / 2,
+      }
+      await animate(P1_D, (e) => {
+        placeCard(lerpR(A, C1, e))
+        sheen.style.opacity = String(1 - e)
+      })
+      if (!alive) return
+      await new Promise<void>((r) => window.setTimeout(r, P1_HOLD))
+      if (!alive) return
+
+      // 2. The container, with the logo in it, moves up into the header logo spot
+      const measure = () => {
+        const pill = document.querySelector('[data-header-pill]')?.getBoundingClientRect()
+        const logo = document.querySelector('[data-header-logo]')?.getBoundingClientRect()
+        return pill && logo && pill.width > 0 ? { pill, logo } : null
+      }
+      await animate(P2_D, (e) => {
+        const m = measure()
+        if (!m) return
+        placeCard(
+          lerpR(C1, { left: m.pill.left, top: m.pill.top, width: m.pill.width, height: m.pill.height, r: m.pill.height / 2 }, e),
+        )
+        place({
+          left: lerp(S.left, m.logo.left, e),
+          top: lerp(S.top, m.logo.top, e),
+          width: lerp(S.width, m.logo.width, e),
+          height: lerp(S.height, m.logo.height, e),
+        })
       })
       if (!alive) return
 
-      // Landed: the header logo takes over, the page wakes up and the blur melts away
+      // 3. Landed: the website comes in around it
+      back.style.display = 'none'
       onLanded()
-      const l0 = performance.now()
-      await new Promise<void>((resolve) => {
-        const loop = (now: number) => {
-          if (!alive) return resolve()
-          const u = clamp((now - l0) / LIFT_D)
-          const e = easeIO(u)
-          setVeil(VEIL_A * (1 - e), VEIL_BLUR * (1 - e), 0)
-          const target = document.querySelector('[data-header-logo]')?.getBoundingClientRect()
-          if (target && target.width > 0) place(target)
-          if (u < 1) raf = requestAnimationFrame(loop)
-          else resolve()
-        }
-        raf = requestAnimationFrame(loop)
-      })
+      await new Promise<void>((r) => window.setTimeout(r, ENTER_D))
       if (alive) onDone()
     }
     run()
@@ -271,13 +293,18 @@ export default function Loader({
 
   return (
     <div aria-hidden className="fixed inset-0 z-[200]">
-      {/* Cream veil: solid at first, then a soft cream blur over the page */}
-      <div ref={veilRef} className="absolute inset-0" />
-      {/* Rounded-edge panel, same shape as the page frame it is about to become */}
+      {/* Dark brown behind, like the page's own background */}
+      <div ref={backRef} className="absolute inset-0 bg-[#2a1a10]" />
+      {/* The rounded-edge cream screen: it closes in around the logo and becomes the header logo pill */}
       <div
-        ref={panelRef}
-        className="absolute inset-[4px] rounded-[28px] bg-[radial-gradient(ellipse_at_50%_45%,#fcf8ee_0%,#f6efdf_70%,#f1e7d3_100%)] shadow-[inset_0_0_90px_rgba(47,29,16,0.07)] sm:rounded-[40px] lg:rounded-[56px]"
-      />
+        ref={cardRef}
+        className="absolute bg-[#f5eee0] shadow-[0_10px_28px_-10px_rgba(47,29,16,0.4)]"
+      >
+        <div
+          ref={sheenRef}
+          className="absolute inset-0 rounded-[inherit] bg-[radial-gradient(ellipse_at_50%_45%,#fcf8ee_0%,#f6efdf_70%,#f1e7d3_100%)] shadow-[inset_0_0_90px_rgba(47,29,16,0.07)]"
+        />
+      </div>
       <div
         ref={boxRef}
         className="absolute text-ink [&>svg]:block [&>svg]:h-auto [&>svg]:w-full [&>svg]:overflow-visible"

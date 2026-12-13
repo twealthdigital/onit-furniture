@@ -93,20 +93,21 @@ export default function Header({
   }, [cartOpen, cartRef])
 
   return (
-    <header className="relative z-30 grid animate-drop grid-cols-2 items-start gap-3 px-5 pt-5 sm:px-7 sm:pt-7 xl:pt-4 xl:grid-cols-[1fr_auto_1fr]">
+    <header className="relative z-30 grid grid-cols-2 items-start gap-3 px-5 pt-5 sm:px-7 sm:pt-7 xl:pt-4 xl:grid-cols-[1fr_auto_1fr]">
       {/* Logo pill */}
       <a
         href="/"
+        data-header-pill
         aria-label="Onit Furniture home"
-        className="glass flex h-[54px] items-center justify-self-start rounded-full px-5 text-ink transition hover:brightness-95 sm:px-7"
+        className={`glass flex h-[54px] items-center justify-self-start rounded-full px-5 text-ink transition hover:brightness-95 sm:px-7 ${logoVisible ? '' : 'invisible'}`}
       >
-        <span data-header-logo className={`flex ${logoVisible ? '' : 'invisible'}`}>
+        <span data-header-logo className="flex">
           <Logo className="h-[37px]" />
         </span>
       </a>
 
       {/* Filters: flush with the top edge on desktop, its own row on small screens */}
-      <div className="relative order-3 col-span-2 [filter:drop-shadow(0_6px_12px_rgba(47,29,16,0.2))] xl:[filter:none] xl:order-none xl:col-span-1 xl:-mt-4 xl:h-[76px]">
+      <div className="relative order-3 col-span-2 animate-drop [filter:drop-shadow(0_6px_12px_rgba(47,29,16,0.2))] xl:[filter:none] xl:order-none xl:col-span-1 xl:-mt-4 xl:h-[76px]">
         <span
           aria-hidden
           className="glass absolute inset-0 rounded-[28px] shadow-none xl:-top-px xl:inset-x-5 xl:rounded-none"
@@ -143,7 +144,7 @@ export default function Header({
       </div>
 
       {/* Shop pill + cart: the cart slides in from the right edge and pushes Shop left, then slides back out when empty */}
-      <div className="flex items-center justify-self-end">
+      <div className="flex animate-drop items-center justify-self-end">
         <a
           ref={shopRef}
           href="#shop"
