@@ -15,16 +15,24 @@ import {
 const CREAM = '#f5eee0'
 
 // Small concave corner that melts a pill into the left wall (same trick as the header notch)
-function Fillet({ pos }: { pos: 'top' | 'bottom' }) {
+function Fillet({ pos, r = 18 }: { pos: 'top' | 'bottom'; r?: number }) {
   return (
     <svg
       aria-hidden
-      viewBox="0 0 18 18"
-      className={`absolute left-0 block h-[18px] w-[18px] ${
+      viewBox={`0 0 ${r} ${r}`}
+      style={{ width: r, height: r }}
+      className={`absolute left-0 block ${
         pos === 'top' ? 'bottom-[calc(100%-1px)]' : 'top-[calc(100%-1px)]'
       }`}
     >
-      <path d={pos === 'top' ? 'M0 0V18H18A18 18 0 0 1 0 0Z' : 'M0 18V0H18A18 18 0 0 0 0 18Z'} fill={CREAM} />
+      <path
+        d={
+          pos === 'top'
+            ? `M0 0V${r}H${r}A${r} ${r} 0 0 1 0 0Z`
+            : `M0 ${r}V0H${r}A${r} ${r} 0 0 0 0 ${r}Z`
+        }
+        fill={CREAM}
+      />
     </svg>
   )
 }
@@ -51,7 +59,7 @@ function Round({
       className={`grid shrink-0 place-items-center rounded-full transition duration-200 ${size} ${
         active
           ? 'bg-white text-ink shadow-[0_6px_14px_-6px_rgba(47,29,16,0.45)]'
-          : 'bg-[#ebe0cb] text-ink/55 hover:bg-[#e4d7bd] hover:text-ink'
+          : 'bg-[#f5eee0]/75 text-ink/60 shadow-[0_6px_14px_-8px_rgba(47,29,16,0.5)] backdrop-blur-md hover:bg-[#f5eee0] hover:text-ink'
       }`}
     >
       <Icon size={18} strokeWidth={active ? 2.3 : 1.9} />
@@ -66,8 +74,8 @@ const nav: { id: string; label: string; icon: LucideIcon }[] = [
   { id: 'chat', label: 'Messages', icon: MessageSquare },
 ]
 
-// Left rail that grows out of the wall: stepped pills, then a deep curve that sweeps
-// down into the bottom edge. Desktop only, like the header notch.
+// Left rail: standalone round buttons at the top; below them two cream pills that grow out
+// of the wall (big concave blends) and a deep curve that sweeps into the bottom edge. Desktop only, like the header notch.
 export default function SideRail() {
   const [page, setPage] = useState('home')
   const [mode, setMode] = useState<'light' | 'dark'>('light')
@@ -78,19 +86,24 @@ export default function SideRail() {
       className="pointer-events-none absolute bottom-0 left-0 top-[92px] z-20 hidden animate-slide flex-col justify-between xl:flex"
       style={{ animationDelay: '0.5s' }}
     >
-      {/* Pill 1: pages */}
-      <div className="pointer-events-auto relative flex w-20 flex-col items-center gap-2 rounded-r-[32px] bg-[#f5eee0] py-3">
-        <Fillet pos="top" />
+      {/* Standalone round buttons: no shared background, each floats on its own */}
+      <div className="pointer-events-auto flex w-[92px] flex-col items-center gap-3">
         {nav.map(({ id, label, icon }) => (
-          <Round key={id} icon={icon} label={label} active={page === id} onClick={() => setPage(id)} />
+          <Round
+            key={id}
+            icon={icon}
+            label={label}
+            active={page === id}
+            onClick={() => setPage(id)}
+            size="h-[46px] w-[46px]"
+          />
         ))}
-        <Fillet pos="bottom" />
       </div>
 
       <div className="flex flex-col">
         {/* Pill 2: profile + alerts */}
         <div className="pointer-events-auto relative flex w-[92px] flex-col items-center gap-2 rounded-r-[32px] bg-[#f5eee0] py-3.5">
-          <Fillet pos="top" />
+          <Fillet pos="top" r={34} />
           <button
             type="button"
             aria-label="Profile"
