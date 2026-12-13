@@ -102,7 +102,7 @@ export default function SideRail() {
 
       <div className="flex flex-col">
         {/* Profile + alerts: two standalone circles inside one shared capsule */}
-        <div className="pointer-events-auto mb-3 flex w-[92px] justify-center">
+        <div className="pointer-events-auto mb-7 flex w-[92px] justify-center">
           <div className="flex flex-col items-center gap-2 rounded-full bg-[#f5eee0] p-2 shadow-[0_12px_26px_-12px_rgba(47,29,16,0.6)]">
             <button
               type="button"
@@ -123,7 +123,7 @@ export default function SideRail() {
 
         {/* Pill 3: settings + theme, then the sweep into the bottom edge */}
         <div className="pointer-events-auto relative flex w-[100px] flex-col items-center gap-2 rounded-tr-[32px] bg-[#f5eee0] py-3.5">
-          <Fillet pos="top" r={12} />
+          <Fillet pos="top" r={22} />
           <Round icon={Settings} label="Settings" />
           <div className="flex flex-col gap-1 rounded-full bg-[#ebe0cb] p-1">
             <Round
@@ -144,10 +144,10 @@ export default function SideRail() {
         </div>
         <svg
           aria-hidden
-          viewBox="0 0 170 70"
-          className="pointer-events-none -mt-px block h-[70px] w-[170px]"
+          viewBox="0 0 170 60"
+          className="pointer-events-none -mt-px block h-[60px] w-[170px]"
         >
-          <path d="M0 0H100C100 34 122 70 170 70H0Z" fill={CREAM} />
+          <path d="M0 0H100C100 30 124 60 170 60H0Z" fill={CREAM} />
         </svg>
       </div>
     </nav>

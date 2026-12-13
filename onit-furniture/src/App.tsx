@@ -1,5 +1,6 @@
 import Header from './components/Header'
 import HeroText from './components/HeroText'
+import InfoCard from './components/InfoCard'
 import SideRail from './components/SideRail'
 import hero from './assets/hero-chair.webp'
 
@@ -18,6 +19,7 @@ export default function App() {
 
         <HeroText />
         <SideRail />
+        <InfoCard />
         <Header />
       </div>
     </main>
