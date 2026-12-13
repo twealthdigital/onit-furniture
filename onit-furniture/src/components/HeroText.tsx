@@ -33,8 +33,8 @@ export default function HeroText({ lifted = false }: { lifted?: boolean }) {
         <div className="animate-rise" style={{ animationDelay: '0.35s' }}>
         <h1
           style={{
-            transform: lifted ? 'translateY(-17vh)' : 'translateY(0)',
-            transition: 'transform 800ms cubic-bezier(0.22,1,0.36,1)',
+            transform: lifted ? 'translateY(-14vh) scale(0.78)' : 'translateY(0) scale(1)',
+            transition: 'transform 450ms cubic-bezier(0.22,1,0.36,1)',
           }}
           className="bg-gradient-to-b from-[#fffdf8] to-[#f0dcbc] bg-clip-text font-extrabold leading-[0.98] tracking-[-0.025em] text-transparent [filter:drop-shadow(0_3px_14px_rgba(30,16,6,0.38))] text-[clamp(2.3rem,9.5cqw,3.6rem)] sm:text-[clamp(3rem,8cqw,5rem)] xl:text-[clamp(2.4rem,calc((min(43.8cqw,65cqw-37.7vh)-11cqw)/6.9),6.4rem)]"
         >
@@ -45,7 +45,7 @@ export default function HeroText({ lifted = false }: { lifted?: boolean }) {
         <p
           style={{
             transform: lifted ? 'translateY(4.5vh)' : 'translateY(0)',
-            transition: 'transform 800ms cubic-bezier(0.22,1,0.36,1)',
+            transition: 'transform 450ms cubic-bezier(0.22,1,0.36,1)',
           }}
           className="mx-auto mt-4 max-w-[24em] text-[15px] font-medium leading-snug text-[#fffaf1] [text-shadow:0_1px_12px_rgba(30,16,6,0.55)] sm:text-[17px] xl:mt-[1.1cqw] xl:text-[clamp(0.95rem,1.15cqw,1.5rem)]">
           Discover quality, handcrafted furniture made to bring warmth and timeless style to every

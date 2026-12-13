@@ -21,7 +21,7 @@ const CREAM = '#f5eee0'
 const BROWN = '#2f1d10'
 const SIZE = 44
 const GAP = 'clamp(14px,3.2vh,26px)'
-const SPRING = 'cubic-bezier(0.34,1.45,0.64,1)'
+const SPRING = 'cubic-bezier(0.3,1.2,0.5,1)'
 const SEARCH = 1
 
 const nav: { id: string; label: string; icon: LucideIcon }[] = [
@@ -59,6 +59,7 @@ export default function SideRail({ onSearchLift }: { onSearchLift?: (lifted: boo
   const itemRefs = useRef<(HTMLDivElement | null)[]>([])
   const inputRef = useRef<HTMLInputElement>(null)
   const timers = useRef<number[]>([])
+  const beforeRef = useRef('home')
 
   const later = (fn: () => void, ms: number) => {
     timers.current.push(window.setTimeout(fn, ms))
@@ -91,7 +92,7 @@ export default function SideRail({ onSearchLift }: { onSearchLift?: (lifted: boo
 
   useEffect(() => {
     if (!bar) return
-    const t = window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 450)
+    const t = window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 220)
     return () => window.clearTimeout(t)
   }, [bar])
 
@@ -99,7 +100,7 @@ export default function SideRail({ onSearchLift }: { onSearchLift?: (lifted: boo
     const to = nav.findIndex((n) => n.id === id)
     setTravel(to > from ? 'down' : 'up')
     setPage(id)
-    later(() => setTravel(null), 900)
+    later(() => setTravel(null), 600)
   }
 
   const select = (id: string) => {
@@ -115,16 +116,32 @@ export default function SideRail({ onSearchLift }: { onSearchLift?: (lifted: boo
       later(() => {
         goTo(from, id)
         onSearchLift?.(false)
-      }, 380)
+      }, 200)
     } else if (id === 'search') {
-      // The drop slides to search while the headline lifts, then the bar grows out of the icon
+      // The drop slides to search, the headline lifts and the bar is already coming out of the
+      // icon at the same time (no waiting for the headline to finish)
+      beforeRef.current = page
       goTo(from, id)
       onSearchLift?.(true)
-      later(() => setBar(true), 560)
+      later(() => setBar(true), 40)
     } else {
       goTo(from, id)
     }
   }
+
+  // Click anywhere outside the rail while search is open: the bar tucks away and the page you
+  // came from becomes active again
+  const selectRef = useRef(select)
+  selectRef.current = select
+  useEffect(() => {
+    if (page !== 'search') return
+    const onDown = (e: PointerEvent) => {
+      if (boxRef.current?.contains(e.target as Node)) return
+      selectRef.current(beforeRef.current)
+    }
+    document.addEventListener('pointerdown', onDown)
+    return () => document.removeEventListener('pointerdown', onDown)
+  }, [page])
 
   const ai = nav.findIndex((n) => n.id === page)
   // While the bar is open the icons above and below stay swollen, as if search were hovered
@@ -136,21 +153,22 @@ export default function SideRail({ onSearchLift }: { onSearchLift?: (lifted: boo
   if (geo) {
     const a = wave(ai, eh)
     const grow = (SIZE / 2) * (a.scale - 1)
-    const lead = '380ms cubic-bezier(0.3,1.25,0.5,1)'
-    const trail = '580ms cubic-bezier(0.3,1.25,0.5,1) 120ms'
-    const norm = `450ms ${SPRING}`
+    const lead = '230ms cubic-bezier(0.3,1.15,0.5,1)'
+    const trail = '330ms cubic-bezier(0.3,1.15,0.5,1) 60ms'
+    const norm = `300ms ${SPRING}`
     drop = {
       left: geo.left + a.shift - grow,
       width: SIZE + 2 * grow,
       top: geo.tops[ai] - grow,
       bottom: geo.height - (geo.tops[ai] + SIZE + grow),
       background: BROWN,
-      boxShadow: '0 10px 22px -10px rgba(47,29,16,0.75)',
-      transform: `scaleX(${travel ? 0.84 : 1})`,
+      // Cream outline so the brown stays visible on the dark photo
+      boxShadow: `0 0 0 3px ${CREAM}, 0 10px 22px -10px rgba(47,29,16,0.75)`,
+      transform: `scaleX(${travel ? 0.9 : 1})`,
       transition: ready
         ? `top ${travel === 'down' ? trail : travel === 'up' ? lead : norm}, bottom ${
             travel === 'down' ? lead : travel === 'up' ? trail : norm
-          }, left ${norm}, width ${norm}, transform 320ms ease`
+          }, left ${norm}, width ${norm}, transform 200ms ease`
         : 'none',
     }
   }
@@ -167,7 +185,9 @@ export default function SideRail({ onSearchLift }: { onSearchLift?: (lifted: boo
     <nav
       aria-label="Main"
       className="pointer-events-none absolute bottom-0 left-0 top-[calc(clamp(104px,16vh,150px)+4px)] z-[60] hidden animate-slide flex-col justify-between xl:flex"
-      style={{ animationDelay: '0.5s' }}
+      // Fill "backwards" only: a lingering finished fade makes the page behind the glass search bar
+      // un-blurrable (it shows through sharp)
+      style={{ animationDelay: '0.5s', animationFillMode: 'backwards' }}
     >
       <div
         ref={boxRef}
@@ -193,7 +213,7 @@ export default function SideRail({ onSearchLift }: { onSearchLift?: (lifted: boo
                     background: hover === i ? '#fff' : CREAM,
                     opacity: active ? 0 : 1,
                     boxShadow: '0 6px 14px -8px rgba(47,29,16,0.5)',
-                    transition: `transform 450ms ${SPRING}, opacity 200ms ease ${
+                    transition: `transform 300ms ${SPRING}, opacity 200ms ease ${
                       active ? 0 : 180
                     }ms, background-color 200ms ease`,
                   }}
@@ -213,16 +233,16 @@ export default function SideRail({ onSearchLift }: { onSearchLift?: (lifted: boo
               height: bx.h,
               width: bar ? 'min(37vw, 520px)' : bx.h,
               pointerEvents: bar ? 'auto' : 'none',
-              transition: `left 450ms ${SPRING}, top 450ms ${SPRING}, height 450ms ${SPRING}, width ${
-                bar ? `800ms cubic-bezier(0.34,1.2,0.64,1)` : '420ms cubic-bezier(0.55,0,0.25,1)'
+              transition: `left 300ms ${SPRING}, top 300ms ${SPRING}, height 300ms ${SPRING}, width ${
+                bar ? '420ms cubic-bezier(0.3,1.1,0.5,1)' : '220ms cubic-bezier(0.55,0,0.25,1)'
               }`,
             }}
             onMouseEnter={() => setHover(SEARCH)}
           >
             <div
               aria-hidden
-              className="absolute inset-0 rounded-full bg-[#fff7ea]/30 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.75),0_16px_34px_-16px_rgba(20,10,4,0.65)] ring-1 ring-white/55 backdrop-blur-[14px] backdrop-brightness-105 backdrop-saturate-[1.3]"
-              style={{ opacity: bar ? 1 : 0, transition: bar ? 'opacity 120ms' : 'opacity 160ms 300ms' }}
+              className="absolute inset-0 rounded-full bg-[#e9d9bf]/35 shadow-[0_16px_34px_-16px_rgba(20,10,4,0.65)] ring-1 ring-white/50 backdrop-blur-[30px] backdrop-saturate-[1.15]"
+              style={{ opacity: bar ? 1 : 0, transition: bar ? 'opacity 100ms' : 'opacity 120ms 140ms' }}
             />
             {/* The brown of the icon melts into the glass so the two read as one piece */}
             <div
@@ -231,9 +251,9 @@ export default function SideRail({ onSearchLift }: { onSearchLift?: (lifted: boo
               style={{
                 left: bx.h / 2,
                 width: 130,
-                background: 'linear-gradient(90deg, rgba(47,29,16,0.62), rgba(47,29,16,0))',
+                background: 'linear-gradient(90deg, rgba(47,29,16,0.4), rgba(47,29,16,0))',
                 opacity: bar ? 1 : 0,
-                transition: bar ? 'opacity 120ms' : 'opacity 160ms 300ms',
+                transition: bar ? 'opacity 100ms' : 'opacity 120ms 140ms',
               }}
             />
             <input
@@ -250,7 +270,7 @@ export default function SideRail({ onSearchLift }: { onSearchLift?: (lifted: boo
                 left: bx.h + 4,
                 right: 24,
                 opacity: bar ? 1 : 0,
-                transition: bar ? 'opacity 300ms 380ms' : 'opacity 110ms',
+                transition: bar ? 'opacity 200ms 140ms' : 'opacity 90ms',
               }}
             />
           </div>
@@ -279,7 +299,7 @@ export default function SideRail({ onSearchLift }: { onSearchLift?: (lifted: boo
                 className="relative motion-reduce:transition-none"
                 style={{
                   transform: `translateX(${w.shift}px) scale(${w.scale})`,
-                  transition: `transform 450ms ${SPRING}`,
+                  transition: `transform 300ms ${SPRING}`,
                 }}
               >
                 <button
