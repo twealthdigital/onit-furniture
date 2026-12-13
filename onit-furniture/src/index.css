@@ -3,20 +3,6 @@
 @tailwind utilities;
 
 @layer base {
-  /* Light: cream surfaces, dark brown text */
-  :root {
-    --cream: 245 238 224;
-    --cream2: 235 224 203;
-    --hi: 255 255 255;
-    --ink: 47 29 16;
-  }
-  /* Dark: #2F1D10 surfaces, light cream text */
-  :root[data-theme='dark'] {
-    --cream: 47 29 16;
-    --cream2: 70 48 31;
-    --hi: 96 66 44;
-    --ink: 245 238 224;
-  }
   html,
   body,
   #root {
@@ -31,15 +17,9 @@
 @layer components {
   /* Solid cream surface used by the header pieces */
   .glass {
-    background: rgb(var(--cream));
+    background: #f5eee0;
     box-shadow: 0 10px 28px -10px rgba(47, 29, 16, 0.4);
   }
 
 
-}
-
-/* While the theme flips, colours ease across. The toggle knob keeps its own slide. */
-html.theme-anim *:not(.theme-knob) {
-  transition: background-color 0.5s ease, color 0.5s ease, fill 0.5s ease,
-    box-shadow 0.5s ease;
 }

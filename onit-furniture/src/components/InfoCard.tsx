@@ -1,5 +1,7 @@
 import { ArrowUpRight } from 'lucide-react'
-import hero from '../assets/hero-chair.webp'
+import hero from '../assets/hero-chair-night.webp'
+
+const CREAM = '#f5eee0'
 
 // Round crops taken from the hero photo (chair, plant, flowers)
 const thumbs = [
@@ -18,7 +20,7 @@ function Foot({ side }: { side: 'l' | 'r' }) {
         side === 'l' ? 'right-[calc(100%-1px)]' : 'left-[calc(100%-1px)] [transform:scaleX(-1)]'
       }`}
     >
-      <path d="M36 0V36H0A36 36 0 0 0 36 0Z" className="fill-cream" />
+      <path d="M36 0V36H0A36 36 0 0 0 36 0Z" fill={CREAM} />
     </svg>
   )
 }
@@ -34,7 +36,7 @@ export default function InfoCard() {
       }}
     >
             <Foot side="r" />
-      <div className="rounded-t-[64px] rounded-bl-[78px] bg-cream px-[clamp(1.4rem,2vw,2.2rem)] pb-[clamp(1.3rem,1.9vw,2.1rem)] pt-[clamp(1.3rem,1.9vw,2.1rem)]">
+      <div className="rounded-t-[64px] rounded-bl-[78px] bg-[#f5eee0] px-[clamp(1.4rem,2vw,2.2rem)] pb-[clamp(1.3rem,1.9vw,2.1rem)] pt-[clamp(1.3rem,1.9vw,2.1rem)]">
         <h2 className="text-[clamp(1.05rem,1.25vw,1.45rem)] font-bold tracking-[-0.01em] text-ink">
           Find The Perfect Piece
         </h2>
@@ -60,7 +62,7 @@ export default function InfoCard() {
                   key={t.label}
                   role="img"
                   aria-label={t.label}
-                  className={`block h-[clamp(2.4rem,3vw,3.4rem)] w-[clamp(2.4rem,3vw,3.4rem)] rounded-full ring-[3px] ring-cream ${
+                  className={`block h-[clamp(2.4rem,3vw,3.4rem)] w-[clamp(2.4rem,3vw,3.4rem)] rounded-full ring-[3px] ring-[#f5eee0] ${
                     i ? '-ml-3' : ''
                   }`}
                   style={{
@@ -74,7 +76,7 @@ export default function InfoCard() {
             <a
               href="#shop"
               aria-label="Browse the collection"
-              className="-ml-1 grid h-[clamp(2.4rem,3vw,3.4rem)] w-[clamp(2.4rem,3vw,3.4rem)] place-items-center rounded-full bg-hi text-ink shadow-[0_8px_18px_-8px_rgba(47,29,16,0.5)] transition hover:scale-105"
+              className="-ml-1 grid h-[clamp(2.4rem,3vw,3.4rem)] w-[clamp(2.4rem,3vw,3.4rem)] place-items-center rounded-full bg-white text-ink shadow-[0_8px_18px_-8px_rgba(47,29,16,0.5)] transition hover:scale-105"
             >
               <ArrowUpRight size={20} strokeWidth={2.2} />
             </a>
