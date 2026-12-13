@@ -241,20 +241,8 @@ export default function SideRail({ onSearchLift }: { onSearchLift?: (lifted: boo
           >
             <div
               aria-hidden
-              className="absolute inset-0 rounded-full bg-[#e9d9bf]/35 shadow-[0_16px_34px_-16px_rgba(20,10,4,0.65)] ring-1 ring-white/50 backdrop-blur-[30px] backdrop-saturate-[1.15]"
+              className="absolute inset-0 rounded-full bg-[#f5eee0] shadow-[0_10px_28px_-10px_rgba(47,29,16,0.45)]"
               style={{ opacity: bar ? 1 : 0, transition: bar ? 'opacity 100ms' : 'opacity 120ms 140ms' }}
-            />
-            {/* The brown of the icon melts into the glass so the two read as one piece */}
-            <div
-              aria-hidden
-              className="absolute inset-y-0 rounded-full"
-              style={{
-                left: bx.h / 2,
-                width: 130,
-                background: 'linear-gradient(90deg, rgba(47,29,16,0.4), rgba(47,29,16,0))',
-                opacity: bar ? 1 : 0,
-                transition: bar ? 'opacity 100ms' : 'opacity 120ms 140ms',
-              }}
             />
             <input
               ref={inputRef}
@@ -265,9 +253,10 @@ export default function SideRail({ onSearchLift }: { onSearchLift?: (lifted: boo
               spellCheck={false}
               tabIndex={bar ? 0 : -1}
               onKeyDown={(e) => e.key === 'Escape' && select('home')}
-              className="absolute inset-y-0 bg-transparent text-[15px] font-semibold text-white outline-none [text-shadow:0_1px_8px_rgba(30,16,6,0.55)] placeholder:text-white/70"
+              className="absolute inset-y-0 bg-transparent text-[15px] font-semibold text-ink outline-none placeholder:text-ink/50"
               style={{
-                left: bx.h + 4,
+                // Text starts a clear step after the icon's edge, not right against it
+                left: bx.h + 18,
                 right: 24,
                 opacity: bar ? 1 : 0,
                 transition: bar ? 'opacity 200ms 140ms' : 'opacity 90ms',
