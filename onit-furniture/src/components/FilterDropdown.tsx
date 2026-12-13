@@ -52,17 +52,17 @@ export default function FilterDropdown({
         onClick={() => setOpen((o) => !o)}
         className="flex items-start gap-2 rounded-2xl px-2.5 py-1.5 text-left transition hover:bg-white/50"
       >
-        <Icon size={16} strokeWidth={2.2} className="mt-[3px] hidden shrink-0 text-ink sm:block" />
+        <Icon size={16} strokeWidth={1.8} className="mt-[2px] hidden shrink-0 text-ink sm:block" />
         <span className="flex flex-col leading-tight">
-          <span className="text-[12px] font-semibold text-ink/65">{label}</span>
-          <span className="whitespace-nowrap text-[15px] font-extrabold text-ink sm:text-[17px]">
+          <span className="text-[12.5px] font-medium text-ink/60">{label}</span>
+          <span className="whitespace-nowrap text-[15px] font-semibold tracking-[-0.005em] text-ink sm:text-[16.5px]">
             {value}
           </span>
         </span>
         <ChevronDown
-          size={17}
-          strokeWidth={2.6}
-          className={`mb-[1px] ml-2 shrink-0 self-end text-ink transition-transform duration-200 ${
+          size={16}
+          strokeWidth={2.1}
+          className={`mb-[1px] ml-1.5 shrink-0 self-end text-ink transition-transform duration-200 ${
             open ? 'rotate-180' : ''
           }`}
         />
