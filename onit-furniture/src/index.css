@@ -3,23 +3,6 @@
 @tailwind utilities;
 
 @layer base {
-  /* Light: cream surfaces, dark brown text */
-  :root {
-    --cream: 245 238 224;
-    --cream2: 235 224 203;
-    --hi: 255 255 255;
-    --ink: 47 29 16;
-    --muted: 125 95 74;
-  }
-  /* Dark: deep brown surfaces, cream text */
-  [data-theme='dark'] {
-    --cream: 43 27 17;
-    --cream2: 66 44 29;
-    --hi: 104 70 47;
-    --ink: 245 238 224;
-    --muted: 190 165 140;
-    color-scheme: dark;
-  }
   html,
   body,
   #root {
@@ -34,25 +17,9 @@
 @layer components {
   /* Solid cream surface used by the header pieces */
   .glass {
-    background: rgb(var(--cream));
+    background: #f5eee0;
     box-shadow: 0 10px 28px -10px rgba(47, 29, 16, 0.4);
   }
-  /* In dark mode the pills get a thin light rim so they stay visible on the dark photo.
-     The filter bar itself (shadow-none) is left alone so it keeps its seamless shape. */
-  [data-theme='dark'] .glass:not(.shadow-none) {
-    box-shadow:
-      0 10px 28px -10px rgba(0, 0, 0, 0.6),
-      inset 0 0 0 1px rgb(var(--ink) / 0.16);
-  }
 
 
-}
-
-/* While the theme flips, every colour glides to its new value instead of snapping */
-html.theme-anim *,
-html.theme-anim *::before,
-html.theme-anim *::after {
-  transition-property: background-color, color, border-color, outline-color, fill, stroke,
-    box-shadow, opacity, transform;
-  transition-duration: 700ms;
 }

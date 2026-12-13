@@ -1,6 +1,5 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  darkMode: ['selector', '[data-theme="dark"]'],
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
@@ -8,11 +7,8 @@ export default {
         sans: ['"Plus Jakarta Sans Variable"', 'system-ui', 'sans-serif'],
       },
       colors: {
-        ink: 'rgb(var(--ink) / <alpha-value>)',
-        muted: 'rgb(var(--muted) / <alpha-value>)',
-        cream: 'rgb(var(--cream) / <alpha-value>)',
-        cream2: 'rgb(var(--cream2) / <alpha-value>)',
-        hi: 'rgb(var(--hi) / <alpha-value>)',
+        ink: '#2f1d10',
+        muted: '#7d5f4a',
       },
       boxShadow: {
         glass: '0 12px 40px -12px rgba(47, 29, 16, 0.35)',
