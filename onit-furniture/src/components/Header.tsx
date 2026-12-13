@@ -7,13 +7,29 @@ const categories = ['Any', 'Armchairs', 'Sofas', 'Beds', 'Dining Sets', 'Tables'
 const rooms = ['Any', 'Living Room', 'Bedroom', 'Dining Room', 'Office']
 const prices = ['Any', 'Under ₦100k', '₦100k to ₦300k', '₦300k to ₦1M', '₦1M and above']
 
+// Long S-curve that flows from the top edge down into the bar's bottom edge
+function Cap({ side }: { side: 'l' | 'r' }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 121 96"
+      preserveAspectRatio="none"
+      className={`absolute top-0 hidden h-full w-[121px] xl:block ${
+        side === 'l' ? 'right-[calc(100%-1px)]' : 'left-[calc(100%-1px)] [transform:scaleX(-1)]'
+      }`}
+    >
+      <path d="M0 0H121V96C54 96 67 0 0 0Z" fill="#f5eee0" />
+    </svg>
+  )
+}
+
 export default function Header() {
   const [category, setCategory] = useState('Any')
   const [room, setRoom] = useState('Any')
   const [price, setPrice] = useState('₦300k to ₦1M')
 
   return (
-    <header className="relative z-30 grid animate-drop grid-cols-2 items-start gap-3 px-5 pt-5 sm:px-7 sm:pt-7 lg:grid-cols-[1fr_auto_1fr]">
+    <header className="relative z-30 grid animate-drop grid-cols-2 items-start gap-3 px-5 pt-5 sm:px-7 sm:pt-7 xl:grid-cols-[1fr_auto_1fr]">
       {/* Logo pill */}
       <a
         href="/"
@@ -24,15 +40,15 @@ export default function Header() {
       </a>
 
       {/* Filters: flush with the top edge on desktop, its own row on small screens */}
-      <div className="relative order-3 col-span-2 [filter:drop-shadow(0_10px_14px_rgba(47,29,16,0.3))] lg:order-none lg:col-span-1 lg:-mt-7 lg:h-24">
+      <div className="relative order-3 col-span-2 [filter:drop-shadow(0_10px_14px_rgba(47,29,16,0.3))] xl:order-none xl:col-span-1 xl:-mt-7 xl:h-24">
         <span
           aria-hidden
-          className="glass absolute inset-0 rounded-[28px] shadow-none lg:rounded-b-[44px] lg:rounded-t-none"
+          className="glass absolute inset-0 rounded-[28px] shadow-none xl:rounded-none"
         />
-        <span aria-hidden className="ear ear-l hidden lg:block" />
-        <span aria-hidden className="ear ear-r hidden lg:block" />
+        <Cap side="l" />
+        <Cap side="r" />
 
-        <div className="relative flex h-full flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 py-2.5 sm:px-5 lg:flex-nowrap lg:gap-3 lg:px-7 lg:pb-0 lg:pt-7">
+        <div className="relative flex h-full flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 py-2.5 sm:px-5 xl:flex-nowrap xl:gap-3 xl:px-7 xl:pb-0 xl:pt-7">
           <FilterDropdown
             icon={LayoutGrid}
             label="Category"

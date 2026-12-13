@@ -22,22 +22,4 @@
   }
 
 
-  /* Inverted corners (the notch) that blend the centre bar into the top edge */
-  .ear {
-    position: absolute;
-    top: 0;
-    width: 45px;
-    height: 44px;
-    background: #f5eee0;
-  }
-  .ear-l {
-    right: calc(100% - 1px);
-    -webkit-mask-image: radial-gradient(circle at 0 100%, transparent 43px, #000 44px);
-    mask-image: radial-gradient(circle at 0 100%, transparent 43px, #000 44px);
-  }
-  .ear-r {
-    left: calc(100% - 1px);
-    -webkit-mask-image: radial-gradient(circle at 100% 100%, transparent 43px, #000 44px);
-    mask-image: radial-gradient(circle at 100% 100%, transparent 43px, #000 44px);
-  }
 }
