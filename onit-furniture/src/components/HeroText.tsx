@@ -30,7 +30,7 @@ export default function HeroText() {
       <section className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-6 pb-9 text-center sm:px-10 sm:pb-12 xl:inset-x-auto xl:bottom-auto xl:left-[8cqw] xl:top-[41%] xl:-translate-y-1/2 xl:p-0">
         <div className="animate-rise" style={{ animationDelay: '0.35s' }}>
         <h1
-          className="bg-gradient-to-b from-[#fffdf8] to-[#f0dcbc] bg-clip-text font-extrabold leading-[0.98] tracking-[-0.025em] text-transparent [filter:drop-shadow(0_3px_14px_rgba(30,16,6,0.38))] text-[clamp(2.3rem,9.5cqw,3.6rem)] sm:text-[clamp(3rem,8cqw,5rem)] xl:text-[clamp(2.4rem,calc((min(43.8cqw,65cqw-37.7vh)-11cqw)/7.6),6.4rem)]"
+          className="bg-gradient-to-b from-[#fffdf8] to-[#f0dcbc] bg-clip-text font-extrabold leading-[0.98] tracking-[-0.025em] text-transparent [filter:drop-shadow(0_3px_14px_rgba(30,16,6,0.38))] text-[clamp(2.3rem,9.5cqw,3.6rem)] sm:text-[clamp(3rem,8cqw,5rem)] xl:text-[clamp(2.4rem,calc((min(43.8cqw,65cqw-37.7vh)-11cqw)/6.9),6.4rem)]"
         >
           Furnish Your
           <br />

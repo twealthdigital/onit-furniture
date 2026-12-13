@@ -96,9 +96,9 @@ export default function Header({
       <a
         href="/"
         aria-label="Onit Furniture home"
-        className="glass flex h-[60px] items-center justify-self-start rounded-full px-6 text-ink transition hover:brightness-95 sm:px-8"
+        className="glass flex h-[54px] items-center justify-self-start rounded-full px-5 text-ink transition hover:brightness-95 sm:px-7"
       >
-        <Logo className="h-[42px]" />
+        <Logo className="h-[37px]" />
       </a>
 
       {/* Filters: flush with the top edge on desktop, its own row on small screens */}
@@ -143,38 +143,36 @@ export default function Header({
         <a
           ref={shopRef}
           href="#shop"
-          className={`group flex h-[60px] items-center gap-3 rounded-full px-7 text-[16px] font-bold transition-colors duration-500 hover:brightness-95 sm:px-9 ${
-            panelOpen ? 'bg-[#2f1d10] text-[#f5eee0] shadow-[0_10px_28px_-10px_rgba(20,10,4,0.7)]' : 'glass text-ink'
-          }`}
+          className="glass group flex h-[50px] items-center gap-2.5 rounded-full px-6 text-[15px] font-bold text-ink transition hover:brightness-95 sm:px-7"
         >
           Shop
           <ArrowRight
-            size={20}
+            size={18}
             strokeWidth={2.4}
             className="transition-transform duration-300 group-hover:translate-x-1"
           />
         </a>
         <div
-          className={`relative h-[60px] transition-[width,margin] ${
+          className={`relative h-[50px] transition-[width,margin] ${
             cartOpen
               ? 'duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
               : 'duration-[750ms] ease-[cubic-bezier(0.34,1.8,0.64,1)]'
           }`}
-          style={{ width: cartOpen ? 60 : 0, marginLeft: cartOpen ? 12 : 0 }}
+          style={{ width: cartOpen ? 50 : 0, marginLeft: cartOpen ? 10 : 0 }}
         >
           <button
             ref={cartRef}
             type="button"
             aria-label={`Cart, ${cartCount} item${cartCount === 1 ? '' : 's'}`}
-            tabIndex={cartOpen ? 0 : -1}
+            tabIndex={cartOpen && !panelOpen ? 0 : -1}
             onClick={onCartClick}
             aria-expanded={panelOpen}
-            className={`absolute left-0 top-0 grid h-[60px] w-[60px] place-items-center rounded-full transition-colors duration-500 hover:brightness-95 ${
-              panelOpen ? 'bg-[#2f1d10] text-[#f5eee0] shadow-[0_10px_28px_-10px_rgba(20,10,4,0.7)]' : 'glass text-ink'
-            } ${cartOpen ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+            className={`glass absolute left-0 top-0 grid h-[50px] w-[50px] place-items-center rounded-full text-ink transition-opacity duration-300 hover:brightness-95 ${
+              cartOpen && !panelOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
+            }`}
           >
             <span key={bump} className={bump ? 'animate-cart-pop' : ''}>
-              <ShoppingBag size={22} strokeWidth={2.2} />
+              <ShoppingBag size={20} strokeWidth={2.2} />
             </span>
             <span
               className={`absolute -right-0.5 -top-0.5 grid h-[22px] min-w-[22px] place-items-center rounded-full bg-[#2f1d10] text-[11px] font-bold text-[#f5eee0] ring-2 ring-[#f5eee0] transition-transform duration-300 ${
