@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import ClothRip, { type ClothRipHandle } from './components/ClothRip'
+import MaskCapture, { type MaskCaptureHandle } from './components/MaskCapture'
 import Header from './components/Header'
 import HeroText from './components/HeroText'
 import InfoCard from './components/InfoCard'
@@ -14,14 +14,25 @@ export default function App() {
   const [cartCount, setCartCount] = useState(0)
   const [bump, setBump] = useState(0)
   const cartRef = useRef<HTMLButtonElement>(null)
-  const ripRef = useRef<ClothRipHandle>(null)
+  const captureRef = useRef<MaskCaptureHandle>(null)
+  const frameRef = useRef<HTMLDivElement>(null)
   const busy = useRef(false)
 
-  // The background rips off like cloth and gets dragged into the cart icon
-  const ripToCart = () => {
-    const r = cartRef.current?.getBoundingClientRect()
-    if (!r || !ripRef.current) return Promise.resolve()
-    return ripRef.current.play({ x: r.left + r.width / 2, y: r.top + r.height / 2 })
+  // CapCut-style mask: the page darkens around a window that shrinks onto the chair, snaps a
+  // screenshot and carries the chair to the cart icon. (The earlier cloth-rip version is still
+  // in components/ClothRip.tsx if we want it back.)
+  const captureToCart = () => {
+    const frame = frameRef.current?.getBoundingClientRect()
+    const target = cartRef.current?.getBoundingClientRect()
+    if (!frame || !target || !captureRef.current) return Promise.resolve()
+    return captureRef.current.play({
+      frame,
+      target,
+      onLand: () => {
+        setCartCount(1)
+        setBump((b) => b + 1)
+      },
+    })
   }
 
   const toggleCart = async () => {
@@ -40,9 +51,8 @@ export default function App() {
         await wait(1100)
         setCartOpen(true)
         await wait(1050)
-        await ripToCart()
+        await captureToCart()
         setCartCount(1)
-        setBump((b) => b + 1)
         setStatus('added')
       }
     } finally {
@@ -53,14 +63,13 @@ export default function App() {
   return (
     // The cream padding is the thin frame line around the whole screen
     <main className="h-svh min-h-[620px] w-full relative overflow-hidden bg-[#f5eee0] p-[4px]">
-      <div className="relative h-full w-full overflow-hidden rounded-[28px] sm:rounded-[40px] lg:rounded-[56px]">
+      <div ref={frameRef} className="relative h-full w-full overflow-hidden rounded-[28px] sm:rounded-[40px] lg:rounded-[56px]">
         <img
           src={hero}
           alt="Walnut framed armchair in a warm, marble lined living room"
           className="absolute inset-0 h-full w-full animate-settle object-cover"
           style={{ objectPosition: '65% 50%' }}
         />
-        <ClothRip ref={ripRef} />
         <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/25" />
 
         <HeroText />
@@ -75,6 +84,7 @@ export default function App() {
         aria-hidden
         className="pointer-events-none absolute bottom-0 left-0 z-50 h-8 w-8 bg-[radial-gradient(circle_at_100%_0,transparent_26px,#2a1a10_26.5px)] sm:h-11 sm:w-11 sm:bg-[radial-gradient(circle_at_100%_0,transparent_38px,#2a1a10_38.5px)] lg:h-[60px] lg:w-[60px] lg:bg-[radial-gradient(circle_at_100%_0,transparent_54px,#2a1a10_54.5px)]"
       />
+      <MaskCapture ref={captureRef} />
       {/* Rail sits in front of the left and bottom frame line */}
       <SideRail />
     </main>
