@@ -9,7 +9,7 @@ import SideRail from './components/SideRail'
 import hero from './assets/hero-chair-night.webp'
 
 const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms))
-export default function App() {
+export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
   const [status, setStatus] = useState<'idle' | 'loading' | 'added'>('idle')
   const [cartOpen, setCartOpen] = useState(false)
   const [cartCount, setCartCount] = useState(0)
@@ -84,6 +84,7 @@ export default function App() {
           bump={bump}
           cartRef={cartRef}
           panelOpen={panelOpen}
+          logoVisible={logoVisible}
           onCartClick={() => cartCount > 0 && setPanelOpen((v) => !v)}
         />
         {/* 2px cream inner edge: hides the thin seam where cream shapes meet the rounded corners */}

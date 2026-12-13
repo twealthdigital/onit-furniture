@@ -30,6 +30,7 @@ export default function Header({
   bump,
   cartRef,
   panelOpen,
+  logoVisible,
   onCartClick,
 }: {
   cartOpen: boolean
@@ -37,6 +38,7 @@ export default function Header({
   bump: number
   cartRef: RefObject<HTMLButtonElement>
   panelOpen: boolean
+  logoVisible: boolean
   onCartClick: () => void
 }) {
   const [category, setCategory] = useState('Any')
@@ -98,7 +100,9 @@ export default function Header({
         aria-label="Onit Furniture home"
         className="glass flex h-[54px] items-center justify-self-start rounded-full px-5 text-ink transition hover:brightness-95 sm:px-7"
       >
-        <Logo className="h-[37px]" />
+        <span data-header-logo className={`flex ${logoVisible ? '' : 'invisible'}`}>
+          <Logo className="h-[37px]" />
+        </span>
       </a>
 
       {/* Filters: flush with the top edge on desktop, its own row on small screens */}
