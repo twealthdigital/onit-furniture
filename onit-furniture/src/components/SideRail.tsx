@@ -49,19 +49,20 @@ const nav: { id: string; label: string; icon: LucideIcon }[] = [
   { id: 'chat', label: 'Messages', icon: MessageSquare },
 ]
 
-// Left rail: standalone round buttons at the top; below them two cream pills that grow out
-// of the wall (big concave blends) and a deep curve that sweeps into the bottom edge. Desktop only, like the header notch.
+// Left rail: standalone round buttons at the top; below them one cream pill that sits in front of the
+// screen frame (left + bottom outline) with its own rounded corner, then a curve that sweeps into the bottom edge.
+// Rendered at <main> level (not inside the clipped photo) so it can cover the frame. Desktop only, like the header notch.
 export default function SideRail() {
   const [page, setPage] = useState('home')
 
   return (
     <nav
       aria-label="Main"
-      className="pointer-events-none absolute bottom-0 left-0 top-[clamp(104px,16vh,150px)] z-20 hidden animate-slide flex-col justify-between xl:flex"
+      className="pointer-events-none absolute bottom-0 left-0 top-[calc(clamp(104px,16vh,150px)+4px)] z-[60] hidden animate-slide flex-col justify-between xl:flex"
       style={{ animationDelay: '0.5s' }}
     >
       {/* Standalone round buttons: no shared background, each floats on its own */}
-      <div className="pointer-events-auto mt-[clamp(28px,10vh,96px)] flex w-[100px] flex-col items-center gap-2.5">
+      <div className="pointer-events-auto mt-[clamp(28px,10vh,96px)] flex w-[104px] flex-col pl-1 items-center gap-2.5">
         {nav.map(({ id, label, icon }) => (
           <Round
             key={id}
@@ -74,9 +75,9 @@ export default function SideRail() {
         ))}
       </div>
 
-      <div className="flex flex-col">
+      <div className="flex flex-col overflow-hidden rounded-bl-[60px]">
         {/* Profile, alerts and settings share one pill, then the sweep into the bottom edge */}
-        <div className="pointer-events-auto relative -mb-11 flex w-[100px] flex-col items-center gap-2.5 rounded-t-[50px] bg-[#f5eee0] pb-2 pt-3.5">
+        <div className="pointer-events-auto relative -mb-11 flex w-[104px] flex-col items-center gap-2.5 rounded-t-[52px] bg-[#f5eee0] pb-2 pl-1 pt-3.5">
           <button
             type="button"
             aria-label="Profile"
@@ -101,10 +102,10 @@ export default function SideRail() {
         </div>
         <svg
           aria-hidden
-          viewBox="0 0 192 78"
-          className="pointer-events-none -mt-px block h-[78px] w-[192px]"
+          viewBox="0 0 196 82"
+          className="pointer-events-none -mt-px block h-[82px] w-[196px]"
         >
-          <path d="M0 0H100A92 78 0 0 0 192 78H0Z" fill={CREAM} />
+          <path d="M0 0H104A92 78 0 0 0 196 78V82H0Z" fill={CREAM} />
         </svg>
       </div>
     </nav>
