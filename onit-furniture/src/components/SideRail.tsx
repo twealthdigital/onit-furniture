@@ -61,7 +61,7 @@ export default function SideRail() {
       style={{ animationDelay: '0.5s' }}
     >
       {/* Standalone round buttons: no shared background, each floats on its own */}
-      <div className="pointer-events-auto mt-[clamp(16px,5vh,48px)] flex w-[92px] flex-col items-center gap-2.5">
+      <div className="pointer-events-auto mt-[clamp(28px,10vh,96px)] flex w-[92px] flex-col items-center gap-2.5">
         {nav.map(({ id, label, icon }) => (
           <Round
             key={id}
@@ -76,7 +76,7 @@ export default function SideRail() {
 
       <div className="flex flex-col">
         {/* Profile, alerts and settings share one pill, then the sweep into the bottom edge */}
-        <div className="pointer-events-auto relative flex w-[100px] flex-col items-center gap-2.5 rounded-t-[50px] bg-[#f5eee0] pb-2 pt-3.5">
+        <div className="pointer-events-auto relative -mb-11 flex w-[100px] flex-col items-center gap-2.5 rounded-t-[50px] bg-[#f5eee0] pb-2 pt-3.5">
           <button
             type="button"
             aria-label="Profile"
