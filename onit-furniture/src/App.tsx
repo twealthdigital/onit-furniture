@@ -7,8 +7,8 @@ import hero from './assets/hero-chair-night.webp'
 
 export default function App() {
   return (
-    // The cream padding is the thin frame line; only its bottom 4px is deep brown around the whole screen
-    <main className="h-svh min-h-[620px] w-full overflow-hidden bg-[linear-gradient(to_bottom,#f5eee0_calc(100%-4px),#2a1a10_calc(100%-4px))] p-[4px]">
+    // The cream padding is the thin frame line around the whole screen
+    <main className="h-svh min-h-[620px] w-full relative overflow-hidden bg-[#f5eee0] p-[4px]">
       <div className="relative h-full w-full overflow-hidden rounded-[28px] sm:rounded-[40px] lg:rounded-[56px]">
         <img
           src={hero}
@@ -23,9 +23,14 @@ export default function App() {
         <InfoCard />
         <ProductCard />
         <Header />
-        {/* 2px inner edge (cream on top/left/right, deep brown at the bottom): hides the thin seam where shapes meet the rounded corners */}
-        <div className="pointer-events-none absolute inset-0 z-40 rounded-[inherit] shadow-[inset_0_2px_0_#f5eee0,inset_2px_0_0_#f5eee0,inset_-2px_0_0_#f5eee0,inset_0_-2px_0_#2a1a10]" />
+        {/* 2px cream inner edge: hides the thin seam where cream shapes meet the rounded corners */}
+        <div className="pointer-events-none absolute inset-0 z-40 rounded-[inherit] ring-2 ring-inset ring-[#f5eee0]" />
       </div>
+      {/* Deep brown only in the void outside the rounded bottom-left corner (radius 28 / 40 / 56 + 4px frame) */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute bottom-0 left-0 z-50 h-8 w-8 bg-[radial-gradient(circle_at_100%_0,transparent_26px,#2a1a10_26.5px)] sm:h-11 sm:w-11 sm:bg-[radial-gradient(circle_at_100%_0,transparent_38px,#2a1a10_38.5px)] lg:h-[60px] lg:w-[60px] lg:bg-[radial-gradient(circle_at_100%_0,transparent_54px,#2a1a10_54.5px)]"
+      />
     </main>
   )
 }
