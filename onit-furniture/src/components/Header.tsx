@@ -40,7 +40,7 @@ export default function Header() {
       </a>
 
       {/* Filters: flush with the top edge on desktop, its own row on small screens */}
-      <div className="relative order-3 col-span-2 [filter:drop-shadow(0_6px_12px_rgba(47,29,16,0.2))] xl:order-none xl:col-span-1 xl:-mt-4 xl:h-[76px]">
+      <div className="relative order-3 col-span-2 [filter:drop-shadow(0_6px_12px_rgba(47,29,16,0.2))] xl:[filter:none] xl:order-none xl:col-span-1 xl:-mt-4 xl:h-[76px]">
         <span
           aria-hidden
           className="glass absolute inset-0 rounded-[28px] shadow-none xl:-top-px xl:inset-x-5 xl:rounded-none"
