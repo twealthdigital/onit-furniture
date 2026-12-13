@@ -74,7 +74,8 @@ export default function SideRail() {
         ))}
       </div>
 
-      <div className="flex flex-col">
+      {/* The big bottom-left radius is wider than the screen corner, so the photo shows through there */}
+      <div className="flex flex-col overflow-hidden rounded-bl-[110px]">
         {/* Profile, alerts and settings share one pill, then the sweep into the bottom edge */}
         <div className="pointer-events-auto relative -mb-11 flex w-[100px] flex-col items-center gap-2.5 rounded-t-[50px] bg-[#f5eee0] pb-2 pt-3.5">
           <button
