@@ -18,16 +18,16 @@ export default function Header() {
       <a
         href="/"
         aria-label="Onit Furniture home"
-        className="glass flex h-[68px] items-center justify-self-start rounded-full border border-white/50 px-6 text-ink transition hover:bg-white/70 sm:px-8"
+        className="glass flex h-[68px] items-center justify-self-start rounded-full px-6 text-ink transition hover:brightness-95 sm:px-8"
       >
         <Logo className="h-[50px]" />
       </a>
 
       {/* Filters: flush with the top edge on desktop, its own row on small screens */}
-      <div className="relative order-3 col-span-2 lg:order-none lg:col-span-1 lg:-mt-7 lg:h-24">
+      <div className="relative order-3 col-span-2 [filter:drop-shadow(0_10px_14px_rgba(47,29,16,0.3))] lg:order-none lg:col-span-1 lg:-mt-7 lg:h-24">
         <span
           aria-hidden
-          className="glass absolute inset-0 rounded-[28px] border border-white/50 lg:rounded-b-[44px] lg:rounded-t-none lg:border-t-0"
+          className="glass absolute inset-0 rounded-[28px] shadow-none lg:rounded-b-[44px] lg:rounded-t-none"
         />
         <span aria-hidden className="ear ear-l hidden lg:block" />
         <span aria-hidden className="ear ear-r hidden lg:block" />
@@ -63,7 +63,7 @@ export default function Header() {
       {/* Shop pill */}
       <a
         href="#shop"
-        className="glass group flex h-[68px] items-center gap-3 justify-self-end rounded-full border border-white/50 px-7 text-[17px] font-bold text-ink transition hover:bg-white/70 sm:px-9"
+        className="glass group flex h-[68px] items-center gap-3 justify-self-end rounded-full px-7 text-[17px] font-bold text-ink transition hover:brightness-95 sm:px-9"
       >
         Shop
         <ArrowRight

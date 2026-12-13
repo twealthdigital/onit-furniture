@@ -71,7 +71,7 @@ export default function FilterDropdown({
       {open && (
         <ul
           role="listbox"
-          className={`absolute top-[calc(100%+14px)] z-50 min-w-[220px] animate-pop rounded-3xl border border-white/60 bg-white/80 p-2 shadow-glass backdrop-blur-2xl ${alignClass[align]}`}
+          className={`absolute top-[calc(100%+14px)] z-50 min-w-[220px] animate-pop rounded-3xl bg-[#f5eee0] p-2 shadow-glass ${alignClass[align]}`}
         >
           {options.map((opt) => {
             const active = opt === value
