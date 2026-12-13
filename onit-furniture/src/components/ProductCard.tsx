@@ -11,16 +11,20 @@ import {
   TreePine,
 } from 'lucide-react'
 
-// Card outline on a 340 x 320 grid: rounded panel with a curved bite in the
-// bottom-left corner where the round cart button sits
+// Card outline on a 340 x 320 grid: very round corners (76) and a smooth S-curve bite in the
+// bottom-left where the round cart button sits
 const SHAPE =
-  'M44 0H296A44 44 0 0 1 340 44V276A44 44 0 0 1 296 320H150A44 44 0 0 1 106 276V272' +
-  'A58 58 0 0 0 48 214H36A36 36 0 0 1 0 178V44A44 44 0 0 1 44 0Z'
+  'M76 0H264A76 76 0 0 1 340 76V244A76 76 0 0 1 264 320H154A48 48 0 0 1 106 272' +
+  'A58 58 0 0 0 48 214A48 48 0 0 1 0 166V76A76 76 0 0 1 76 0Z'
 
-// The same outline as a mask. (A clip-path pointing at an SVG leaves the blur showing as a box.)
-const MASK = `url("data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 320' preserveAspectRatio='none'><path d='${SHAPE}'/></svg>`,
-)}")`
+// The outline as a mask. (A clip-path pointing at an SVG leaves the blur showing as a box.)
+const svgUri = (inner: string) =>
+  `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 320' preserveAspectRatio='none'>${inner}</svg>`,
+  )}")`
+const MASK = svgUri(`<path d='${SHAPE}'/>`)
+// A band hugging the edge: the glass is thicker and brighter there, like a liquid lens rim
+const BAND = svgUri(`<path d='${SHAPE}' fill='none' stroke='#fff' stroke-width='30'/>`)
 
 // Sizes below are in em, 16 units = 1em, so the whole card scales with the screen
 const em = (n: number) => `${n / 16}em`
@@ -45,7 +49,7 @@ function Action({
       style={{ width: em(54), gap: em(5) }}
     >
       <span
-        className="grid place-items-center rounded-full bg-white/60 transition group-hover:bg-white"
+        className="grid place-items-center rounded-full bg-white/35 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.9),inset_0_-5px_9px_rgba(255,255,255,0.28),0_6px_14px_-8px_rgba(47,29,16,0.55)] ring-1 ring-white/55 transition group-hover:bg-white/70"
         style={{ width: em(46), height: em(46) }}
       >
         {children}
@@ -89,10 +93,10 @@ export default function ProductCard() {
         fontSize: 'clamp(13px, min(0.9vw, 1.9vh), 16px)',
       }}
     >
-      {/* Frosted glass, cut to the shape, with a fine light edge */}
+      {/* Liquid glass: clear, lightly tinted body... */}
       <div
         aria-hidden
-        className="absolute inset-0 bg-[#f5eee0]/65 backdrop-blur-2xl backdrop-saturate-150"
+        className="absolute inset-0 bg-[#fff7ea]/30 backdrop-blur-[14px] backdrop-brightness-110 backdrop-saturate-[1.9]"
         style={{
           maskImage: MASK,
           WebkitMaskImage: MASK,
@@ -100,11 +104,56 @@ export default function ProductCard() {
           WebkitMaskSize: '100% 100%',
         }}
       />
+      {/* ...with a brighter, barely blurred rim that reads as the thick curved edge of the glass */}
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-white/20 backdrop-blur-[2px] backdrop-brightness-[1.35] backdrop-saturate-[2.2]"
+        style={{
+          maskImage: `${BAND}, ${MASK}`,
+          WebkitMaskImage: `${BAND}, ${MASK}`,
+          maskSize: '100% 100%',
+          WebkitMaskSize: '100% 100%',
+          maskComposite: 'intersect',
+          WebkitMaskComposite: 'source-in',
+        }}
+      />
+      {/* Specular light: sheen across the body, glow inside the rim and a sharp edge line */}
       <svg aria-hidden viewBox="0 0 340 320" className="absolute inset-0 h-full w-full">
-        <path d={SHAPE} fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="1.2" />
+        <defs>
+          <clipPath id="lg-clip">
+            <path d={SHAPE} />
+          </clipPath>
+          <linearGradient id="lg-rim" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#fff" stopOpacity="0.95" />
+            <stop offset="0.32" stopColor="#fff" stopOpacity="0.18" />
+            <stop offset="0.62" stopColor="#fff" stopOpacity="0.08" />
+            <stop offset="1" stopColor="#fff" stopOpacity="0.75" />
+          </linearGradient>
+          <linearGradient id="lg-sheen" x1="0" y1="0" x2="0.7" y2="1">
+            <stop offset="0" stopColor="#fff" stopOpacity="0.38" />
+            <stop offset="0.45" stopColor="#fff" stopOpacity="0.04" />
+            <stop offset="1" stopColor="#fff" stopOpacity="0.16" />
+          </linearGradient>
+          <filter id="lg-soft" x="-10%" y="-10%" width="120%" height="120%">
+            <feGaussianBlur stdDeviation="5" />
+          </filter>
+        </defs>
+        <g clipPath="url(#lg-clip)">
+          <path d={SHAPE} fill="url(#lg-sheen)" />
+          <path
+            d={SHAPE}
+            fill="none"
+            stroke="url(#lg-rim)"
+            strokeWidth="16"
+            opacity="0.6"
+            filter="url(#lg-soft)"
+          />
+          <path d={SHAPE} fill="none" stroke="url(#lg-rim)" strokeWidth="3" />
+        </g>
+        <path d={SHAPE} fill="none" stroke="#fff" strokeOpacity="0.28" strokeWidth="0.8" />
       </svg>
 
-      <div className="relative" style={{ padding: `${em(24)} ${em(24)} 0` }}>
+      <div className="relative" style={{ padding: `${em(30)} ${em(28)} 0 ${em(30)}` }}>
         <div className="flex items-start justify-between">
           <div>
             <h2 className="font-bold leading-tight tracking-[-0.01em]" style={{ fontSize: '1.3em' }}>
@@ -127,7 +176,7 @@ export default function ProductCard() {
           <a
             href="#shop"
             aria-label="View the Aria Lounge Chair"
-            className="grid shrink-0 place-items-center rounded-full bg-white/80 transition hover:scale-105 hover:bg-white"
+            className="grid shrink-0 place-items-center rounded-full bg-white/45 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-6px_10px_rgba(255,255,255,0.3),0_8px_18px_-8px_rgba(47,29,16,0.6)] ring-1 ring-white/60 transition hover:scale-105 hover:bg-white/75"
             style={{ width: em(52), height: em(52) }}
           >
             <ArrowUpRight style={icon} />
@@ -177,7 +226,7 @@ export default function ProductCard() {
         type="button"
         aria-pressed={inCart}
         onClick={() => setInCart((v) => !v)}
-        className="absolute bottom-0 left-0 flex flex-col items-center justify-center rounded-full bg-[#2f1d10] text-[#f5eee0] shadow-[0_10px_24px_-10px_rgba(20,10,4,0.7)] transition hover:scale-105"
+        className="absolute bottom-0 left-0 flex flex-col items-center justify-center rounded-full bg-[#2f1d10] text-[#f5eee0] shadow-[inset_0_2px_3px_rgba(255,255,255,0.28),inset_0_-5px_10px_rgba(0,0,0,0.35),0_10px_24px_-10px_rgba(20,10,4,0.7)] transition hover:scale-105"
         style={{ width: em(96), height: em(96), gap: em(4) }}
       >
         {inCart ? (
