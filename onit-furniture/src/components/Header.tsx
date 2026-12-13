@@ -7,19 +7,19 @@ const categories = ['Any', 'Armchairs', 'Sofas', 'Beds', 'Dining Sets', 'Tables'
 const rooms = ['Any', 'Living Room', 'Bedroom', 'Dining Room', 'Office']
 const prices = ['Any', 'Under ₦100k', '₦100k to ₦300k', '₦300k to ₦1M', '₦1M and above']
 
-// Deep S-curve built from two round arcs: a rounded shoulder at the top edge,
-// a near-vertical middle, and a round sweep into the bar's bottom edge
+// Wide, smooth S-curve traced from the reference: eases out of the bar's bottom
+// edge, rises through the middle and rolls over into the top edge
 function Cap({ side }: { side: 'l' | 'r' }) {
   return (
     <svg
       aria-hidden
-      viewBox="0 -1 104 77"
+      viewBox="0 -1 150 77"
       preserveAspectRatio="none"
-      className={`absolute -top-px hidden h-[calc(100%+1px)] w-[104px] xl:block ${
+      className={`absolute -top-px hidden h-[calc(100%+1px)] w-[150px] xl:block ${
         side === 'l' ? 'right-[calc(100%-21px)]' : 'left-[calc(100%-21px)] [transform:scaleX(-1)]'
       }`}
     >
-      <path d="M0 -1H104V76C75 76 52 59 52 38C52 17 29 0 0 0Z" fill="#f5eee0" />
+      <path d="M0 -1H150V76C75 76 75 0 0 0Z" fill="#f5eee0" />
     </svg>
   )
 }
