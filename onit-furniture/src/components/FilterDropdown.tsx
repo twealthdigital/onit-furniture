@@ -50,7 +50,7 @@ export default function FilterDropdown({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex items-start gap-2 rounded-2xl px-2.5 py-1.5 text-left transition hover:bg-white/50"
+        className="flex items-start gap-2 rounded-2xl px-2.5 py-1.5 text-left transition hover:bg-ink/10"
       >
         <Icon size={16} strokeWidth={1.8} className="mt-[2px] hidden shrink-0 text-ink sm:block" />
         <span className="flex flex-col leading-tight">
@@ -71,7 +71,7 @@ export default function FilterDropdown({
       {open && (
         <ul
           role="listbox"
-          className={`absolute top-[calc(100%+14px)] z-50 min-w-[220px] animate-pop rounded-3xl bg-[#f5eee0] p-2 shadow-glass ${alignClass[align]}`}
+          className={`absolute top-[calc(100%+14px)] z-50 min-w-[220px] animate-pop rounded-3xl bg-cream p-2 shadow-glass ring-1 ring-ink/10 ${alignClass[align]}`}
         >
           {options.map((opt) => {
             const active = opt === value

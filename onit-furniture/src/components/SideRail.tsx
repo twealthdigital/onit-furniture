@@ -11,8 +11,7 @@ import {
   User,
   type LucideIcon,
 } from 'lucide-react'
-
-const CREAM = '#f5eee0'
+import { useTheme } from '../theme'
 
 function Round({
   icon: Icon,
@@ -35,12 +34,51 @@ function Round({
       onClick={onClick}
       className={`grid shrink-0 place-items-center rounded-full transition duration-200 ${size} ${
         active
-          ? 'bg-white text-ink shadow-[0_6px_14px_-6px_rgba(47,29,16,0.45)]'
-          : 'bg-[#f5eee0]/75 text-ink/60 shadow-[0_6px_14px_-8px_rgba(47,29,16,0.5)] backdrop-blur-md hover:bg-[#f5eee0] hover:text-ink'
+          ? 'bg-hi text-ink shadow-[0_6px_14px_-6px_rgba(47,29,16,0.45)]'
+          : 'bg-cream/75 text-ink/60 shadow-[0_6px_14px_-8px_rgba(47,29,16,0.5)] backdrop-blur-md hover:bg-cream hover:text-ink dark:ring-1 dark:ring-ink/15'
       }`}
     >
       <Icon size={18} strokeWidth={active ? 2.3 : 1.9} />
     </button>
+  )
+}
+
+const GLIDE = 'duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]'
+
+// Moon on top, sun below. One highlight circle glides between them and the icons
+// turn and scale into place, so switching is a smooth slide instead of a snap.
+function ThemeToggle() {
+  const { mode, setMode } = useTheme()
+  const dark = mode === 'dark'
+
+  const option = (Icon: LucideIcon, label: string, active: boolean, target: 'light' | 'dark') => (
+    <button
+      type="button"
+      aria-label={label}
+      aria-pressed={active}
+      onClick={() => setMode(target)}
+      className="relative grid h-[38px] w-[38px] shrink-0 place-items-center rounded-full"
+    >
+      <Icon
+        size={18}
+        strokeWidth={2}
+        className={`transition-all ${GLIDE} ${
+          active ? 'rotate-0 scale-100 text-ink' : '-rotate-90 scale-75 text-ink/50'
+        }`}
+      />
+    </button>
+  )
+
+  return (
+    <div role="group" aria-label="Theme" className="relative flex flex-col gap-1 rounded-full bg-cream2 p-1">
+      <span
+        aria-hidden
+        className={`absolute left-1 top-1 h-[38px] w-[38px] rounded-full bg-hi shadow-[0_6px_14px_-6px_rgba(47,29,16,0.45)] transition-transform ${GLIDE}`}
+        style={{ transform: `translateY(${dark ? 0 : 42}px)` }}
+      />
+      {option(Moon, 'Dark mode', dark, 'dark')}
+      {option(Sun, 'Light mode', !dark, 'light')}
+    </div>
   )
 }
 
@@ -55,7 +93,6 @@ const nav: { id: string; label: string; icon: LucideIcon }[] = [
 // of the wall (big concave blends) and a deep curve that sweeps into the bottom edge. Desktop only, like the header notch.
 export default function SideRail() {
   const [page, setPage] = useState('home')
-  const [mode, setMode] = useState<'light' | 'dark'>('light')
 
   return (
     <nav
@@ -80,18 +117,18 @@ export default function SideRail() {
       <div className="flex flex-col">
         {/* Profile + alerts: two standalone circles inside one shared capsule */}
         <div className="pointer-events-auto mb-7 flex w-[92px] justify-center">
-          <div className="flex flex-col items-center gap-2 rounded-full bg-[#f5eee0] p-2 shadow-[0_12px_26px_-12px_rgba(47,29,16,0.6)]">
+          <div className="flex flex-col items-center gap-2 rounded-full bg-cream p-2 shadow-[0_12px_26px_-12px_rgba(47,29,16,0.6)] dark:ring-1 dark:ring-ink/15">
             <button
               type="button"
               aria-label="Profile"
-              className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#a2693c] to-[#5b3720] text-[#f5eee0] ring-[3px] ring-white transition hover:brightness-110"
+              className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#a2693c] to-[#5b3720] text-[#f5eee0] ring-[3px] ring-hi transition hover:brightness-110"
             >
               <User size={20} strokeWidth={2} />
             </button>
             <button
               type="button"
               aria-label="Notifications"
-              className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[#ebe0cb] text-ink/60 transition hover:bg-[#e4d7bd] hover:text-ink"
+              className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-cream2 text-ink/60 transition hover:bg-hi/60 hover:text-ink"
             >
               <Bell size={18} strokeWidth={1.9} />
             </button>
@@ -99,31 +136,16 @@ export default function SideRail() {
         </div>
 
         {/* Pill 3: settings + theme, then the sweep into the bottom edge */}
-        <div className="pointer-events-auto relative flex w-[100px] flex-col items-center gap-2 rounded-t-[48px] bg-[#f5eee0] py-3.5">
+        <div className="pointer-events-auto relative flex w-[100px] flex-col items-center gap-2 rounded-t-[48px] bg-cream py-3.5">
           <Round icon={Settings} label="Settings" />
-          <div className="flex flex-col gap-1 rounded-full bg-[#ebe0cb] p-1">
-            <Round
-              icon={Moon}
-              label="Dark mode"
-              active={mode === 'dark'}
-              onClick={() => setMode('dark')}
-              size="h-[38px] w-[38px]"
-            />
-            <Round
-              icon={Sun}
-              label="Light mode"
-              active={mode === 'light'}
-              onClick={() => setMode('light')}
-              size="h-[38px] w-[38px]"
-            />
-          </div>
+          <ThemeToggle />
         </div>
         <svg
           aria-hidden
           viewBox="0 0 210 78"
           className="pointer-events-none -mt-px block h-[78px] w-[210px]"
         >
-          <path d="M0 0H100A110 78 0 0 0 210 78H0Z" fill={CREAM} />
+          <path d="M0 0H100A110 78 0 0 0 210 78H0Z" className="fill-cream" />
         </svg>
       </div>
     </nav>
