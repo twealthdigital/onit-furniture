@@ -22,6 +22,10 @@ export default {
           '0%': { opacity: '0', transform: 'translateY(-6px) scale(0.97)' },
           '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
         },
+        slide: {
+          '0%': { opacity: '0', transform: 'translateX(-28px)' },
+          '100%': { opacity: '1', transform: 'translateX(0)' },
+        },
         rise: {
           '0%': { opacity: '0', transform: 'translateY(18px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
@@ -34,6 +38,7 @@ export default {
       animation: {
         drop: 'drop 0.8s cubic-bezier(0.22, 1, 0.36, 1) both',
         pop: 'pop 0.18s ease-out both',
+        slide: 'slide 0.9s cubic-bezier(0.22, 1, 0.36, 1) both',
         rise: 'rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both',
         settle: 'settle 2.4s cubic-bezier(0.22, 1, 0.36, 1) both',
       },

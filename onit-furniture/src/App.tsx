@@ -1,5 +1,6 @@
 import Header from './components/Header'
 import HeroText from './components/HeroText'
+import SideRail from './components/SideRail'
 import hero from './assets/hero-chair.webp'
 
 export default function App() {
@@ -16,6 +17,7 @@ export default function App() {
         <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/25" />
 
         <HeroText />
+        <SideRail />
         <Header />
       </div>
     </main>
