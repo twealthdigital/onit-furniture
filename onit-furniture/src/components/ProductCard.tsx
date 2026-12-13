@@ -219,23 +219,25 @@ export default function ProductCard({
         className="absolute bottom-0 left-0 flex flex-col items-center justify-center rounded-full bg-[#2f1d10] text-[#f5eee0] shadow-[inset_0_2px_3px_rgba(255,255,255,0.28),inset_0_-5px_10px_rgba(0,0,0,0.35),0_10px_24px_-10px_rgba(20,10,4,0.7)] transition hover:scale-105"
         style={{ width: em(96), height: em(96), gap: em(4) }}
       >
-        {/* Smooth progress ring while the item is being added */}
+        {/* Circle outline that rolls around the button while the item is being added */}
         {status === 'loading' && (
           <svg
             aria-hidden
             viewBox="0 0 100 100"
-            className="pointer-events-none absolute inset-0 h-full w-full -rotate-90"
+            className="pointer-events-none absolute inset-0 h-full w-full"
           >
+            <circle cx="50" cy="50" r="45" fill="none" stroke="#f5eee0" strokeOpacity="0.22" strokeWidth="3" />
             <circle
               cx="50"
               cy="50"
               r="45"
               fill="none"
               stroke="#f5eee0"
-              strokeWidth="3"
+              strokeWidth="3.5"
               strokeLinecap="round"
-              strokeDasharray="283"
-              className="animate-cart-ring"
+              strokeDasharray="95 188"
+              className="animate-spin"
+              style={{ transformOrigin: '50% 50%', animationDuration: '0.85s' }}
             />
           </svg>
         )}

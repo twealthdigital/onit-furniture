@@ -1,4 +1,4 @@
-import { useState, type RefObject } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { ArrowRight, Banknote, LayoutGrid, ShoppingBag, Sofa } from 'lucide-react'
 import Logo from './Logo'
 import FilterDropdown from './FilterDropdown'
@@ -38,6 +38,53 @@ export default function Header({
   const [category, setCategory] = useState('Any')
   const [room, setRoom] = useState('Any')
   const [price, setPrice] = useState('₦300k to ₦1M')
+  const shopRef = useRef<HTMLAnchorElement>(null)
+  const mounted = useRef(false)
+
+  // Cart in: it rushes in from the right edge, overshoots almost into Shop, shoves it, and
+  // rattles back into place. Cart out: it slips away and Shop is dragged back (see the width spring below).
+  useEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true
+      return
+    }
+    const cart = cartRef.current
+    const shop = shopRef.current
+    if (!cart || !shop) return
+    if (cartOpen) {
+      cart.animate(
+        [
+          { offset: 0, transform: 'translateX(190px)', opacity: 0, easing: 'cubic-bezier(0.4, 0, 1, 1)' },
+          { offset: 0.14, transform: 'translateX(110px)', opacity: 1, easing: 'cubic-bezier(0.4, 0, 1, 1)' },
+          { offset: 0.5, transform: 'translateX(-9px)', opacity: 1, easing: 'ease-out' },
+          { offset: 0.68, transform: 'translateX(6px)', easing: 'ease-in-out' },
+          { offset: 0.84, transform: 'translateX(-3px)', easing: 'ease-in-out' },
+          { offset: 1, transform: 'translateX(0)', opacity: 1 },
+        ],
+        { duration: 1000 },
+      )
+      shop.animate(
+        [
+          { offset: 0, transform: 'translateX(0)' },
+          { offset: 0.5, transform: 'translateX(0)', easing: 'ease-out' },
+          { offset: 0.62, transform: 'translateX(-11px)', easing: 'ease-in-out' },
+          { offset: 0.78, transform: 'translateX(4px)', easing: 'ease-in-out' },
+          { offset: 0.9, transform: 'translateX(-1px)', easing: 'ease-in-out' },
+          { offset: 1, transform: 'translateX(0)' },
+        ],
+        { duration: 1000 },
+      )
+    } else {
+      cart.animate(
+        [
+          { offset: 0, transform: 'translateX(0)', opacity: 1, easing: 'ease-out' },
+          { offset: 0.2, transform: 'translateX(-8px)', opacity: 1, easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)' },
+          { offset: 1, transform: 'translateX(190px)', opacity: 0 },
+        ],
+        { duration: 650 },
+      )
+    }
+  }, [cartOpen, cartRef])
 
   return (
     <header className="relative z-30 grid animate-drop grid-cols-2 items-start gap-3 px-5 pt-5 sm:px-7 sm:pt-7 xl:pt-4 xl:grid-cols-[1fr_auto_1fr]">
@@ -90,6 +137,7 @@ export default function Header({
       {/* Shop pill + cart: the cart slides in from the right edge and pushes Shop left, then slides back out when empty */}
       <div className="flex items-center justify-self-end">
         <a
+          ref={shopRef}
           href="#shop"
           className="glass group flex h-[60px] items-center gap-3 rounded-full px-7 text-[16px] font-bold text-ink transition hover:brightness-95 sm:px-9"
         >
@@ -101,7 +149,11 @@ export default function Header({
           />
         </a>
         <div
-          className="relative h-[60px] transition-[width,margin] duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+          className={`relative h-[60px] transition-[width,margin] ${
+            cartOpen
+              ? 'duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
+              : 'duration-[750ms] ease-[cubic-bezier(0.34,1.8,0.64,1)]'
+          }`}
           style={{ width: cartOpen ? 60 : 0, marginLeft: cartOpen ? 12 : 0 }}
         >
           <button
@@ -109,8 +161,8 @@ export default function Header({
             type="button"
             aria-label={`Cart, ${cartCount} item${cartCount === 1 ? '' : 's'}`}
             tabIndex={cartOpen ? 0 : -1}
-            className={`glass absolute left-0 top-0 grid h-[60px] w-[60px] place-items-center rounded-full text-ink transition-[transform,opacity] duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:brightness-95 ${
-              cartOpen ? 'translate-x-0 opacity-100' : 'pointer-events-none translate-x-[160px] opacity-0'
+            className={`glass absolute left-0 top-0 grid h-[60px] w-[60px] place-items-center rounded-full text-ink hover:brightness-95 ${
+              cartOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
             }`}
           >
             <span key={bump} className={bump ? 'animate-cart-pop' : ''}>
