@@ -61,7 +61,7 @@ export default function SideRail() {
       style={{ animationDelay: '0.5s' }}
     >
       {/* Standalone round buttons: no shared background, each floats on its own */}
-      <div className="pointer-events-auto flex w-[92px] flex-col items-center gap-2.5">
+      <div className="pointer-events-auto mt-[clamp(16px,5vh,48px)] flex w-[92px] flex-col items-center gap-2.5">
         {nav.map(({ id, label, icon }) => (
           <Round
             key={id}
@@ -75,29 +75,29 @@ export default function SideRail() {
       </div>
 
       <div className="flex flex-col">
-        {/* Profile + alerts: two standalone circles inside one shared capsule */}
-        <div className="pointer-events-auto mb-7 flex w-[92px] justify-center">
-          <div className="flex flex-col items-center gap-2 rounded-full bg-[#f5eee0] p-2 shadow-[0_12px_26px_-12px_rgba(47,29,16,0.6)]">
-            <button
-              type="button"
-              aria-label="Profile"
-              className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#a2693c] to-[#5b3720] text-[#f5eee0] ring-[3px] ring-white transition hover:brightness-110"
-            >
-              <User size={20} strokeWidth={2} />
-            </button>
-            <button
-              type="button"
-              aria-label="Notifications"
-              className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[#ebe0cb] text-ink/60 transition hover:bg-[#e4d7bd] hover:text-ink"
-            >
-              <Bell size={18} strokeWidth={1.9} />
-            </button>
-          </div>
-        </div>
-
-        {/* Pill 3: settings, then the sweep into the bottom edge */}
-        <div className="pointer-events-auto relative flex w-[100px] flex-col items-center gap-2 rounded-t-[48px] bg-[#f5eee0] py-3.5">
-          <Round icon={Settings} label="Settings" />
+        {/* Profile, alerts and settings share one pill, then the sweep into the bottom edge */}
+        <div className="pointer-events-auto relative flex w-[100px] flex-col items-center gap-2.5 rounded-t-[50px] bg-[#f5eee0] pb-2 pt-3.5">
+          <button
+            type="button"
+            aria-label="Profile"
+            className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#a2693c] to-[#5b3720] text-[#f5eee0] ring-[3px] ring-white transition hover:brightness-110"
+          >
+            <User size={20} strokeWidth={2} />
+          </button>
+          <button
+            type="button"
+            aria-label="Notifications"
+            className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[#ebe0cb] text-ink/60 transition hover:bg-[#e4d7bd] hover:text-ink"
+          >
+            <Bell size={18} strokeWidth={1.9} />
+          </button>
+          <button
+            type="button"
+            aria-label="Settings"
+            className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[#ebe0cb] text-ink/60 transition hover:bg-[#e4d7bd] hover:text-ink"
+          >
+            <Settings size={18} strokeWidth={1.9} />
+          </button>
         </div>
         <svg
           aria-hidden
