@@ -4,13 +4,21 @@
 export default function HeroText() {
   return (
     <>
-      {/* Soft shade behind the text so cream letters stay readable over the bright shelves */}
+      {/* Dark, softly blurred fade that grows in from the left edge and reaches full
+          transparency right where the chair starts, so the chair is never touched */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 hidden xl:block"
+        className="pointer-events-none absolute inset-y-0 left-0 hidden xl:block"
         style={{
+          width: 'min(42vw, calc(64vw - 37.7vh))',
           background:
-            'radial-gradient(ellipse 30% 40% at 21% 41%, rgba(34,19,8,0.5), rgba(34,19,8,0) 72%)',
+            'linear-gradient(90deg, rgba(34,19,8,0.66) 0%, rgba(34,19,8,0.5) 30%, rgba(34,19,8,0.26) 62%, rgba(34,19,8,0.08) 86%, rgba(34,19,8,0) 100%)',
+          backdropFilter: 'blur(5px)',
+          WebkitBackdropFilter: 'blur(5px)',
+          maskImage:
+            'linear-gradient(90deg, #000 0%, rgba(0,0,0,0.9) 30%, rgba(0,0,0,0.5) 62%, rgba(0,0,0,0.15) 86%, transparent 100%)',
+          WebkitMaskImage:
+            'linear-gradient(90deg, #000 0%, rgba(0,0,0,0.9) 30%, rgba(0,0,0,0.5) 62%, rgba(0,0,0,0.15) 86%, transparent 100%)',
         }}
       />
       <div
