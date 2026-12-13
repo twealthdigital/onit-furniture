@@ -7,8 +7,8 @@ import hero from './assets/hero-chair-night.webp'
 
 export default function App() {
   return (
-    // The cream padding is the thin frame line around the whole screen
-    <main className="h-svh min-h-[620px] w-full overflow-hidden bg-[#f5eee0] p-[4px]">
+    // The deep brown padding is the thin frame line around the whole screen
+    <main className="h-svh min-h-[620px] w-full overflow-hidden bg-[#2a1a10] p-[4px]">
       <div className="relative h-full w-full overflow-hidden rounded-[28px] sm:rounded-[40px] lg:rounded-[56px]">
         <img
           src={hero}
@@ -23,8 +23,8 @@ export default function App() {
         <InfoCard />
         <ProductCard />
         <Header />
-        {/* 2px cream inner edge: hides the thin seam where cream shapes meet the rounded corners */}
-        <div className="pointer-events-none absolute inset-0 z-40 rounded-[inherit] ring-2 ring-inset ring-[#f5eee0]" />
+        {/* 2px deep brown inner edge: hides the thin seam where cream shapes meet the rounded corners */}
+        <div className="pointer-events-none absolute inset-0 z-40 rounded-[inherit] ring-2 ring-inset ring-[#2a1a10]" />
       </div>
     </main>
   )
