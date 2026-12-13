@@ -12,13 +12,13 @@ function Cap({ side }: { side: 'l' | 'r' }) {
   return (
     <svg
       aria-hidden
-      viewBox="0 0 96 76"
+      viewBox="0 0 117 76"
       preserveAspectRatio="none"
-      className={`absolute top-0 hidden h-full w-[96px] xl:block ${
-        side === 'l' ? 'right-[calc(100%-1px)]' : 'left-[calc(100%-1px)] [transform:scaleX(-1)]'
+      className={`absolute top-0 hidden h-full w-[117px] xl:block ${
+        side === 'l' ? 'right-[calc(100%-21px)]' : 'left-[calc(100%-21px)] [transform:scaleX(-1)]'
       }`}
     >
-      <path d="M0 0H96V76C60 76 36 0 0 0Z" fill="#f5eee0" />
+      <path d="M0 0H117V76C49 76 36 0 0 0Z" fill="#f5eee0" />
     </svg>
   )
 }
@@ -43,7 +43,7 @@ export default function Header() {
       <div className="relative order-3 col-span-2 [filter:drop-shadow(0_10px_14px_rgba(47,29,16,0.3))] xl:order-none xl:col-span-1 xl:-mt-4 xl:h-[76px]">
         <span
           aria-hidden
-          className="glass absolute inset-0 rounded-[28px] shadow-none xl:rounded-none"
+          className="glass absolute inset-0 rounded-[28px] shadow-none xl:inset-x-5 xl:rounded-none"
         />
         <Cap side="l" />
         <Cap side="r" />
