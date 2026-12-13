@@ -1,0 +1,194 @@
+import { useState, type ReactNode } from 'react'
+import {
+  Armchair,
+  ArrowUpRight,
+  Bookmark,
+  Check,
+  Heart,
+  Ruler,
+  Share2,
+  ShoppingBag,
+  TreePine,
+} from 'lucide-react'
+
+// Card outline on a 340 x 320 grid: rounded panel with a curved bite in the
+// bottom-left corner where the round cart button sits
+const SHAPE =
+  'M44 0H296A44 44 0 0 1 340 44V276A44 44 0 0 1 296 320H150A44 44 0 0 1 106 276V272' +
+  'A58 58 0 0 0 48 214H36A36 36 0 0 1 0 178V44A44 44 0 0 1 44 0Z'
+
+// The same outline as a mask. (A clip-path pointing at an SVG leaves the blur showing as a box.)
+const MASK = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 320' preserveAspectRatio='none'><path d='${SHAPE}'/></svg>`,
+)}")`
+
+// Sizes below are in em, 16 units = 1em, so the whole card scales with the screen
+const em = (n: number) => `${n / 16}em`
+
+function Action({
+  label,
+  pressed,
+  onClick,
+  children,
+}: {
+  label: string
+  pressed?: boolean
+  onClick: () => void
+  children: ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      onClick={onClick}
+      className="group flex flex-col items-center"
+      style={{ width: em(54), gap: em(5) }}
+    >
+      <span
+        className="grid place-items-center rounded-full bg-white/60 transition group-hover:bg-white"
+        style={{ width: em(46), height: em(46) }}
+      >
+        {children}
+      </span>
+      <span className="font-semibold text-ink/70" style={{ fontSize: '0.69em' }}>
+        {label}
+      </span>
+    </button>
+  )
+}
+
+export default function ProductCard() {
+  const [liked, setLiked] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const [inCart, setInCart] = useState(false)
+  const [copied, setCopied] = useState(false)
+
+  const share = async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'Aria Lounge Chair', url: window.location.href })
+      } else {
+        await navigator.clipboard.writeText(window.location.href)
+        setCopied(true)
+        window.setTimeout(() => setCopied(false), 1800)
+      }
+    } catch {
+      /* share sheet closed or clipboard blocked: nothing to do */
+    }
+  }
+
+  const icon = { width: '1.2em', height: '1.2em' }
+
+  return (
+    <aside
+      aria-label="Featured piece"
+      className="glass-card-in absolute bottom-[14px] right-[14px] z-20 hidden text-ink xl:block"
+      style={{
+        width: em(340),
+        height: em(320),
+        fontSize: 'clamp(13px, min(0.9vw, 1.9vh), 16px)',
+      }}
+    >
+      {/* Frosted glass, cut to the shape, with a fine light edge */}
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-[#f5eee0]/65 backdrop-blur-2xl backdrop-saturate-150"
+        style={{
+          maskImage: MASK,
+          WebkitMaskImage: MASK,
+          maskSize: '100% 100%',
+          WebkitMaskSize: '100% 100%',
+        }}
+      />
+      <svg aria-hidden viewBox="0 0 340 320" className="absolute inset-0 h-full w-full">
+        <path d={SHAPE} fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="1.2" />
+      </svg>
+
+      <div className="relative" style={{ padding: `${em(24)} ${em(24)} 0` }}>
+        <div className="flex items-start justify-between">
+          <div>
+            <h2 className="font-bold leading-tight tracking-[-0.01em]" style={{ fontSize: '1.3em' }}>
+              Aria Lounge Chair
+            </h2>
+            <p
+              className="flex items-center font-medium text-ink/70"
+              style={{ marginTop: em(4), gap: em(5), fontSize: '0.8em' }}
+            >
+              <Armchair style={{ width: '1.15em', height: '1.15em' }} />
+              Living room collection
+            </p>
+            <p
+              className="font-extrabold tracking-[-0.02em]"
+              style={{ marginTop: em(8), fontSize: '1.25em' }}
+            >
+              ₦485,000
+            </p>
+          </div>
+          <a
+            href="#shop"
+            aria-label="View the Aria Lounge Chair"
+            className="grid shrink-0 place-items-center rounded-full bg-white/80 transition hover:scale-105 hover:bg-white"
+            style={{ width: em(52), height: em(52) }}
+          >
+            <ArrowUpRight style={icon} />
+          </a>
+        </div>
+
+        <p
+          className="font-medium text-ink/75"
+          style={{ marginTop: em(8), fontSize: '0.78em', lineHeight: 1.5 }}
+        >
+          A curved walnut frame wraps deep, channel-stitched cushions, lifted on slim legs with
+          brass tips.
+        </p>
+
+        <ul
+          className="flex flex-wrap font-semibold text-ink/80"
+          style={{ marginTop: em(10), fontSize: '0.75em', columnGap: '1.4em', rowGap: '0.35em' }}
+        >
+          <li className="flex items-center gap-[0.45em]">
+            <Ruler style={{ width: '1.2em', height: '1.2em' }} />
+            82 × 86 × 90 cm
+          </li>
+          <li className="flex items-center gap-[0.45em]">
+            <TreePine style={{ width: '1.2em', height: '1.2em' }} />
+            Solid walnut
+          </li>
+        </ul>
+      </div>
+
+      <div
+        className="absolute flex justify-center"
+        style={{ left: em(106), right: 0, bottom: em(16), gap: em(10) }}
+      >
+        <Action label="Like" pressed={liked} onClick={() => setLiked((v) => !v)}>
+          <Heart style={icon} fill={liked ? 'currentColor' : 'none'} />
+        </Action>
+        <Action label="Save" pressed={saved} onClick={() => setSaved((v) => !v)}>
+          <Bookmark style={icon} fill={saved ? 'currentColor' : 'none'} />
+        </Action>
+        <Action label={copied ? 'Copied' : 'Share'} onClick={share}>
+          <Share2 style={icon} />
+        </Action>
+      </div>
+
+      {/* The round button in the bite: add to cart */}
+      <button
+        type="button"
+        aria-pressed={inCart}
+        onClick={() => setInCart((v) => !v)}
+        className="absolute bottom-0 left-0 flex flex-col items-center justify-center rounded-full bg-[#2f1d10] text-[#f5eee0] shadow-[0_10px_24px_-10px_rgba(20,10,4,0.7)] transition hover:scale-105"
+        style={{ width: em(96), height: em(96), gap: em(4) }}
+      >
+        {inCart ? (
+          <Check style={{ width: '1.7em', height: '1.7em' }} />
+        ) : (
+          <ShoppingBag style={{ width: '1.7em', height: '1.7em' }} />
+        )}
+        <span className="font-semibold" style={{ fontSize: '0.72em' }}>
+          {inCart ? 'Added' : 'Add to cart'}
+        </span>
+      </button>
+    </aside>
+  )
+}

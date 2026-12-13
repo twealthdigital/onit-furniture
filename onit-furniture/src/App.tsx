@@ -1,6 +1,7 @@
 import Header from './components/Header'
 import HeroText from './components/HeroText'
 import InfoCard from './components/InfoCard'
+import ProductCard from './components/ProductCard'
 import SideRail from './components/SideRail'
 import hero from './assets/hero-chair-night.webp'
 
@@ -20,6 +21,7 @@ export default function App() {
         <HeroText />
         <SideRail />
         <InfoCard />
+        <ProductCard />
         <Header />
         {/* 2px cream inner edge: hides the thin seam where cream shapes meet the rounded corners */}
         <div className="pointer-events-none absolute inset-0 z-40 rounded-[inherit] ring-2 ring-inset ring-[#f5eee0]" />

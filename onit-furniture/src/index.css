@@ -23,3 +23,13 @@
 
 
 }
+
+/* Entrance for the frosted card. Movement only: fading a parent would switch off the blur behind it */
+.glass-card-in {
+  animation: glass-card-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.6s both;
+}
+@keyframes glass-card-in {
+  from {
+    transform: translateY(calc(100% + 20px));
+  }
+}
