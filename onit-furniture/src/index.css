@@ -129,3 +129,15 @@ html[data-intro-hold] main {
 html[data-intro-hold] main * {
   animation-play-state: paused !important;
 }
+
+/* Scroll story: things that have faded away stop catching clicks */
+.story-hero-gone .story-hero,
+.story-prod-gone .story-prod,
+.story-rail-gone [data-rail-box] {
+  visibility: hidden;
+  pointer-events: none;
+}
+/* no scrolling while the load screen is running */
+html[data-intro-hold] {
+  overflow: hidden;
+}

@@ -20,7 +20,7 @@ function Foot({ side }: { side: 'l' | 'r' }) {
         side === 'l' ? 'right-[calc(100%-1px)]' : 'left-[calc(100%-1px)] [transform:scaleX(-1)]'
       }`}
     >
-      <path d="M36 0V36H0A36 36 0 0 0 36 0Z" fill={CREAM} />
+      <path d="M36 0V36H0A36 36 0 0 0 36 0Z" style={{ fill: `var(--cream, ${CREAM})` }} />
     </svg>
   )
 }
@@ -29,6 +29,7 @@ function Foot({ side }: { side: 'l' | 'r' }) {
 export default function InfoCard() {
   return (
     <aside
+      data-info-card
       className="absolute bottom-0 left-[114px] z-20 hidden animate-rise xl:block"
       style={{
         width: 'min(518px, calc(min(43.8cqw, 65cqw - 37.7vh) - 138px))',
@@ -36,7 +37,8 @@ export default function InfoCard() {
       }}
     >
             <Foot side="r" />
-      <div className="rounded-t-[56px] rounded-bl-[64px] bg-[#f5eee0] px-[clamp(1.6rem,2.4cqw,2.6rem)] pb-[clamp(1.6rem,2.3cqw,2.5rem)] pt-[clamp(1.2rem,1.7cqw,1.9rem)]">
+      <div className="rounded-t-[56px] rounded-bl-[64px] bg-[var(--cream,#f5eee0)] px-[clamp(1.6rem,2.4cqw,2.6rem)] pb-[clamp(1.6rem,2.3cqw,2.5rem)] pt-[clamp(1.2rem,1.7cqw,1.9rem)]">
+        <div style={{ opacity: 'calc(1 - var(--cardfade, 0))' }}>
         <h2 className="text-[clamp(0.95rem,1.08cqw,1.3rem)] font-bold tracking-[-0.01em] text-ink">
           Find The Perfect Piece
         </h2>
@@ -82,6 +84,7 @@ export default function InfoCard() {
               <ArrowUpRight size={18} strokeWidth={2.2} />
             </a>
           </div>
+        </div>
         </div>
       </div>
     </aside>

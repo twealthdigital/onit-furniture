@@ -7,6 +7,7 @@ import InfoCard from './components/InfoCard'
 import ProductCard from './components/ProductCard'
 import SideRail from './components/SideRail'
 import hero from './assets/hero-chair-night.webp'
+import { useScrollStory } from './useScrollStory'
 
 const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms))
 export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
@@ -19,6 +20,11 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
   const cartRef = useRef<HTMLButtonElement>(null)
   const captureRef = useRef<MaskCaptureHandle>(null)
   const frameRef = useRef<HTMLDivElement>(null)
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const mainRef = useRef<HTMLElement>(null)
+  const sheetCRef = useRef<HTMLDivElement>(null)
+  const sheetDRef = useRef<HTMLDivElement>(null)
+  useScrollStory(wrapRef, mainRef, frameRef, sheetCRef, sheetDRef)
   const busy = useRef(false)
 
   // CapCut-style mask: the page darkens around a window that shrinks onto the chair, snaps a
@@ -78,8 +84,11 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
   }
 
   return (
-    // The cream padding is the thin frame line around the whole screen
-    <main className="relative flex h-svh min-h-[620px] w-full overflow-hidden bg-[#f5eee0] p-[4px]">
+    // Tall wrapper = the scroll distance of the story. <main> stays pinned inside it, so the whole
+    // show keeps playing inside the rounded cream frame while you scroll.
+    <div ref={wrapRef} style={{ height: 'calc(max(100svh, 620px) + 240vh)' }}>
+    {/* The cream padding is the thin frame line around the whole screen */}
+    <main ref={mainRef} className="sticky top-0 flex h-svh min-h-[620px] w-full overflow-hidden bg-[#f5eee0] p-[4px]">
       <div ref={frameRef} className="relative h-full min-w-0 flex-1 overflow-hidden rounded-[28px] [container-type:inline-size] sm:rounded-[40px] lg:rounded-[56px]">
         <img
           src={hero}
@@ -91,7 +100,20 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
 
         <HeroText lifted={searchLift} />
         <InfoCard />
-        <ProductCard status={status} onToggleCart={toggleCart} />
+        {/* Next sections: two cream sheets that start as the side container and the info card, then
+            stretch up and spread (clipped each frame by useScrollStory) */}
+        <div ref={sheetCRef} aria-hidden className="pointer-events-none invisible absolute inset-0 z-[19] bg-[var(--cream,#f5eee0)]" />
+        <div ref={sheetDRef} aria-hidden className="pointer-events-none invisible absolute inset-0 z-[19] bg-[var(--cream,#f5eee0)]" />
+        {/* Product card drops down and fades as you scroll */}
+        <div
+          className="story-prod pointer-events-none absolute inset-0 z-20 [&>*]:pointer-events-auto"
+          style={{
+            opacity: 'calc(1 - var(--prod, 0))',
+            transform: 'translateY(calc(var(--prod, 0) * 26vh))',
+          }}
+        >
+          <ProductCard status={status} onToggleCart={toggleCart} />
+        </div>
         <Header
           cartOpen={cartOpen}
           cartCount={cartCount}
@@ -120,5 +142,6 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
       {/* Rail sits in front of the left and bottom frame line */}
       <SideRail onSearchLift={setSearchLift} />
     </main>
+    </div>
   )
 }

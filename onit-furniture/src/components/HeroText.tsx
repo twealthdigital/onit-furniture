@@ -30,6 +30,15 @@ export default function HeroText({ lifted = false }: { lifted?: boolean }) {
 
       {/* Outer box only positions; the inner box animates (a transform on both would clash) */}
       <section className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-6 pb-9 text-center sm:px-10 sm:pb-12 xl:inset-x-auto xl:bottom-auto xl:left-[8cqw] xl:top-[41%] xl:-translate-y-1/2 xl:p-0">
+        {/* Scroll story: the headline lifts away and fades (wrapper, so it never clashes with the
+            entrance animation or the search-lift transforms below) */}
+        <div
+          className="story-hero"
+          style={{
+            opacity: 'calc(1 - var(--hero, 0))',
+            transform: 'translateY(calc(var(--hero, 0) * -14vh))',
+          }}
+        >
         <div className="animate-rise" style={{ animationDelay: '0.35s' }}>
         <h1
           style={{
@@ -51,6 +60,7 @@ export default function HeroText({ lifted = false }: { lifted?: boolean }) {
           Discover quality, handcrafted furniture made to bring warmth and timeless style to every
           room.
         </p>
+        </div>
         </div>
       </section>
     </>

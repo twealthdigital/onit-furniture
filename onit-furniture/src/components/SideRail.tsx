@@ -191,8 +191,14 @@ export default function SideRail({ onSearchLift }: { onSearchLift?: (lifted: boo
     >
       <div
         ref={boxRef}
+        data-rail-box
         className="pointer-events-auto relative mt-[clamp(28px,10vh,96px)] flex w-[104px] flex-col items-center pl-1"
-        style={{ gap: GAP }}
+        // Scroll story: the icons slide away to the left, stretching a little like liquid
+        style={{
+          gap: GAP,
+          transform: 'translateX(calc(var(--rail, 0) * -170px)) scaleX(var(--railS, 1))',
+          transformOrigin: '100% 50%',
+        }}
         onMouseLeave={() => setHover(null)}
       >
         {/* Layer 1: the cream disc behind every icon */}
@@ -308,38 +314,46 @@ export default function SideRail({ onSearchLift }: { onSearchLift?: (lifted: boo
         })}
       </div>
 
-      <div className="flex flex-col overflow-hidden rounded-bl-[60px]">
+      <div className="flex flex-col">
         {/* Profile, alerts and settings share one pill, then the sweep into the bottom edge */}
-        <div className="pointer-events-auto relative -mb-11 flex w-[104px] flex-col items-center gap-2.5 rounded-t-[52px] bg-[#f5eee0] pb-2 pl-1 pt-3.5">
-          <button
-            type="button"
-            aria-label="Profile"
-            className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#a2693c] to-[#5b3720] text-[#f5eee0] ring-[3px] ring-white transition hover:brightness-110"
-          >
-            <User size={20} strokeWidth={2} />
-          </button>
-          <button
-            type="button"
-            aria-label="Notifications"
-            className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[#ebe0cb] text-ink/60 transition hover:bg-[#e4d7bd] hover:text-ink"
-          >
-            <Bell size={18} strokeWidth={1.9} />
-          </button>
-          <button
-            type="button"
-            aria-label="Settings"
-            className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[#ebe0cb] text-ink/60 transition hover:bg-[#e4d7bd] hover:text-ink"
-          >
-            <Settings size={18} strokeWidth={1.9} />
-          </button>
-        </div>
-        <svg
-          aria-hidden
-          viewBox="0 0 196 82"
-          className="pointer-events-none -mt-px block h-[82px] w-[196px]"
+        <div
+          data-rail-pill
+          className="pointer-events-auto relative -mb-11 flex w-[104px] flex-col items-center rounded-t-[52px] bg-[var(--cream,#f5eee0)] pb-2 pl-1 pt-3.5"
         >
-          <path d="M0 0H104A92 78 0 0 0 196 78V82H0Z" fill={CREAM} />
-        </svg>
+          {/* Scroll story: these three rise to where the nav icons were */}
+          <div
+            data-rail-icons
+            className="flex flex-col items-center gap-2.5"
+            style={{ transform: 'translateY(calc(var(--col, 0) * var(--railUp, 0px) * -1))' }}
+          >
+            <button
+              type="button"
+              aria-label="Profile"
+              className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#a2693c] to-[#5b3720] text-[#f5eee0] ring-[3px] ring-white transition hover:brightness-110"
+            >
+              <User size={20} strokeWidth={2} />
+            </button>
+            <button
+              type="button"
+              aria-label="Notifications"
+              className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[#ebe0cb] text-ink/60 transition hover:bg-[#e4d7bd] hover:text-ink"
+            >
+              <Bell size={18} strokeWidth={1.9} />
+            </button>
+            <button
+              type="button"
+              aria-label="Settings"
+              className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[#ebe0cb] text-ink/60 transition hover:bg-[#e4d7bd] hover:text-ink"
+            >
+              <Settings size={18} strokeWidth={1.9} />
+            </button>
+          </div>
+        </div>
+        <div className="-mt-px overflow-hidden rounded-bl-[60px]">
+          <svg aria-hidden viewBox="0 0 196 82" className="pointer-events-none block h-[82px] w-[196px]">
+            <path d="M0 0H104A92 78 0 0 0 196 78V82H0Z" style={{ fill: `var(--cream, ${CREAM})` }} />
+          </svg>
+        </div>
       </div>
     </nav>
   )
