@@ -54,6 +54,7 @@ const nav: { id: string; label: string; icon: LucideIcon }[] = [
 // Rendered at <main> level (not inside the clipped photo) so it can cover the frame. Desktop only, like the header notch.
 export default function SideRail() {
   const [page, setPage] = useState('home')
+  const [hover, setHover] = useState<number | null>(null)
 
   return (
     <nav
@@ -62,17 +63,41 @@ export default function SideRail() {
       style={{ animationDelay: '0.5s' }}
     >
       {/* Standalone round buttons: no shared background, each floats on its own */}
-      <div className="pointer-events-auto mt-[clamp(28px,10vh,96px)] flex w-[104px] flex-col pl-1 items-center gap-2.5">
-        {nav.map(({ id, label, icon }) => (
-          <Round
-            key={id}
-            icon={icon}
-            label={label}
-            active={page === id}
-            onClick={() => setPage(id)}
-            size="h-[44px] w-[44px]"
-          />
-        ))}
+      <div
+        className="pointer-events-auto mt-[clamp(28px,10vh,96px)] flex w-[104px] flex-col pl-1 items-center gap-2.5"
+        onMouseLeave={() => setHover(null)}
+      >
+        {nav.map(({ id, label, icon }, i) => {
+          // Dock-style wave: the hovered icon swells and bulges out to the right, its neighbours
+          // follow by less and less, so the straight column bends into a curve.
+          const d = hover === null ? 99 : i - hover
+          const pull = Math.exp(-(d * d) / 1.1)
+          const shift = pull * 16
+          const scale = 1 + pull * 0.3
+          return (
+            // Outer box keeps its size and catches the hover, so the growing icon never flickers
+            <div
+              key={id}
+              className="h-[44px] w-[44px] shrink-0"
+              onMouseEnter={() => setHover(i)}
+              onFocus={() => setHover(i)}
+              onBlur={() => setHover(null)}
+            >
+              <div
+                className="transition-transform duration-[450ms] ease-[cubic-bezier(0.34,1.45,0.64,1)] motion-reduce:transition-none"
+                style={{ transform: `translateX(${shift}px) scale(${scale})` }}
+              >
+                <Round
+                  icon={icon}
+                  label={label}
+                  active={page === id}
+                  onClick={() => setPage(id)}
+                  size="h-[44px] w-[44px]"
+                />
+              </div>
+            </div>
+          )
+        })}
       </div>
 
       <div className="flex flex-col overflow-hidden rounded-bl-[60px]">
