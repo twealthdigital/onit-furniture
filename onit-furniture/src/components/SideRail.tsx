@@ -16,6 +16,7 @@ import {
   User,
   type LucideIcon,
 } from 'lucide-react'
+import { scrollToStory } from '../scrollStory'
 
 const CREAM = '#f5eee0'
 const BROWN = '#2f1d10'
@@ -127,7 +128,23 @@ export default function SideRail({ onSearchLift }: { onSearchLift?: (lifted: boo
     } else {
       goTo(from, id)
     }
+    // The icon below search opens section two
+    if (id === 'browse') scrollToStory(1)
   }
+
+  // Back at the top (scrolled or sent home), Home is the active icon again
+  useEffect(() => {
+    let left = false
+    const onScroll = () => {
+      if (window.scrollY > window.innerHeight) left = true
+      else if (left && window.scrollY < 8) {
+        left = false
+        setPage((p) => (p === 'browse' ? 'home' : p))
+      }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   // Click anywhere outside the rail while search is open: the bar tucks away and the page you
   // came from becomes active again
@@ -322,12 +339,7 @@ export default function SideRail({ onSearchLift }: { onSearchLift?: (lifted: boo
           data-rail-pill
           className="pointer-events-auto relative -mb-11 flex w-[104px] flex-col items-center rounded-t-[52px] bg-[var(--cream,#f5eee0)] pb-2 pl-1 pt-3.5"
         >
-          {/* Scroll story: these three rise to where the nav icons were */}
-          <div
-            data-rail-icons
-            className="flex flex-col items-center gap-2.5"
-            style={{ transform: 'translateY(calc(var(--col, 0) * var(--railUp, 0px) * -1))' }}
-          >
+          <div data-rail-icons className="flex flex-col items-center gap-2.5">
             <button
               type="button"
               aria-label="Profile"
@@ -355,6 +367,8 @@ export default function SideRail({ onSearchLift }: { onSearchLift?: (lifted: boo
           aria-hidden
           viewBox="0 0 196 82"
           className="pointer-events-none -mt-px block h-[82px] w-[196px]"
+          // Sinks into the ground as the icons lift off into their own pill (no see-through fade)
+          style={{ transform: 'translateY(calc((1 - var(--sweep, 1)) * 90px))' }}
         >
           <path d="M0 0H104A92 78 0 0 0 196 78V82H0Z" style={{ fill: `var(--cream, ${CREAM})` }} />
         </svg>

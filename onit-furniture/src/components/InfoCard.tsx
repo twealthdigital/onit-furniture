@@ -34,6 +34,8 @@ export default function InfoCard() {
       style={{
         width: 'min(518px, calc(min(43.8cqw, 65cqw - 37.7vh) - 138px))',
         animationDelay: '0.65s',
+        animationFillMode: 'backwards',
+        opacity: 'calc(1 - var(--cardgone, 0))',
       }}
     >
             <Foot side="r" />

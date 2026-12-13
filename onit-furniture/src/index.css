@@ -141,3 +141,32 @@ html[data-intro-hold] main * {
 html[data-intro-hold] {
   overflow: hidden;
 }
+
+/* Section two arrives piece by piece once its backdrop is in place */
+.story-collection {
+  visibility: hidden;
+  transition: visibility 0s 0.4s;
+}
+.story-collection .story-item {
+  opacity: 0;
+  translate: 0 44px;
+  transition:
+    opacity 0.35s ease,
+    translate 0.4s ease;
+}
+.story-s2 .story-collection {
+  visibility: visible;
+  transition: visibility 0s;
+}
+.story-s2 .story-collection .story-item {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 0.7s ease,
+    translate 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Once scrolling starts, the travelling dock stands in for the hero's profile pill */
+.story-dock-on [data-rail-pill] {
+  visibility: hidden;
+}
