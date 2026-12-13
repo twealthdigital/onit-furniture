@@ -12,13 +12,13 @@ function Cap({ side }: { side: 'l' | 'r' }) {
   return (
     <svg
       aria-hidden
-      viewBox="0 0 117 76"
+      viewBox="0 -1 117 77"
       preserveAspectRatio="none"
       className={`absolute -top-px hidden h-[calc(100%+1px)] w-[117px] xl:block ${
         side === 'l' ? 'right-[calc(100%-21px)]' : 'left-[calc(100%-21px)] [transform:scaleX(-1)]'
       }`}
     >
-      <path d="M0 0H117V76C67 76 50 0 0 0Z" fill="#f5eee0" />
+      <path d="M0 -1H117V76C67 76 50 0 0 0Z" fill="#f5eee0" />
     </svg>
   )
 }
