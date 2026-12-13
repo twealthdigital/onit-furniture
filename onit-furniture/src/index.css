@@ -21,10 +21,6 @@
     box-shadow: 0 10px 28px -10px rgba(47, 29, 16, 0.4);
   }
 
-  /* Thin solid cream edge around the whole screen */
-  .frame-ring {
-    box-shadow: inset 0 0 0 4px #f5eee0;
-  }
 
   /* Inverted corners (the notch) that blend the centre bar into the top edge */
   .ear {
