@@ -314,7 +314,9 @@ export default function SideRail({ onSearchLift }: { onSearchLift?: (lifted: boo
         })}
       </div>
 
-      <div className="flex flex-col">
+      {/* The clip only rounds the bottom-left corner (like before); the top is left open so the three
+          icons can rise out of the pill while scrolling */}
+      <div className="flex flex-col [clip-path:inset(-9999px_-9999px_0_0_round_0_0_0_60px)]">
         {/* Profile, alerts and settings share one pill, then the sweep into the bottom edge */}
         <div
           data-rail-pill
@@ -349,11 +351,13 @@ export default function SideRail({ onSearchLift }: { onSearchLift?: (lifted: boo
             </button>
           </div>
         </div>
-        <div className="-mt-px overflow-hidden rounded-bl-[60px]">
-          <svg aria-hidden viewBox="0 0 196 82" className="pointer-events-none block h-[82px] w-[196px]">
-            <path d="M0 0H104A92 78 0 0 0 196 78V82H0Z" style={{ fill: `var(--cream, ${CREAM})` }} />
-          </svg>
-        </div>
+        <svg
+          aria-hidden
+          viewBox="0 0 196 82"
+          className="pointer-events-none -mt-px block h-[82px] w-[196px]"
+        >
+          <path d="M0 0H104A92 78 0 0 0 196 78V82H0Z" style={{ fill: `var(--cream, ${CREAM})` }} />
+        </svg>
       </div>
     </nav>
   )
