@@ -14,29 +14,6 @@ import {
 
 const CREAM = '#f5eee0'
 
-// Small concave corner that melts a pill into the left wall (same trick as the header notch)
-function Fillet({ pos, r = 18 }: { pos: 'top' | 'bottom'; r?: number }) {
-  return (
-    <svg
-      aria-hidden
-      viewBox={`0 0 ${r} ${r}`}
-      style={{ width: r, height: r }}
-      className={`absolute left-0 block ${
-        pos === 'top' ? 'bottom-[calc(100%-1px)]' : 'top-[calc(100%-1px)]'
-      }`}
-    >
-      <path
-        d={
-          pos === 'top'
-            ? `M0 0V${r}H${r}A${r} ${r} 0 0 1 0 0Z`
-            : `M0 ${r}V0H${r}A${r} ${r} 0 0 0 0 ${r}Z`
-        }
-        fill={CREAM}
-      />
-    </svg>
-  )
-}
-
 function Round({
   icon: Icon,
   label,
@@ -122,8 +99,7 @@ export default function SideRail() {
         </div>
 
         {/* Pill 3: settings + theme, then the sweep into the bottom edge */}
-        <div className="pointer-events-auto relative flex w-[100px] flex-col items-center gap-2 rounded-tr-[32px] bg-[#f5eee0] py-3.5">
-          <Fillet pos="top" r={22} />
+        <div className="pointer-events-auto relative flex w-[100px] flex-col items-center gap-2 rounded-t-[48px] bg-[#f5eee0] py-3.5">
           <Round icon={Settings} label="Settings" />
           <div className="flex flex-col gap-1 rounded-full bg-[#ebe0cb] p-1">
             <Round
