@@ -1,0 +1,38 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: ['./index.html', './src/**/*.{ts,tsx}'],
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['"Plus Jakarta Sans Variable"', 'system-ui', 'sans-serif'],
+      },
+      colors: {
+        ink: '#2f1d10',
+        muted: '#7d5f4a',
+      },
+      boxShadow: {
+        glass: '0 12px 40px -12px rgba(47, 29, 16, 0.35)',
+      },
+      keyframes: {
+        drop: {
+          '0%': { opacity: '0', transform: 'translateY(-18px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        pop: {
+          '0%': { opacity: '0', transform: 'translateY(-6px) scale(0.97)' },
+          '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+        },
+        settle: {
+          '0%': { transform: 'scale(1.08)' },
+          '100%': { transform: 'scale(1)' },
+        },
+      },
+      animation: {
+        drop: 'drop 0.8s cubic-bezier(0.22, 1, 0.36, 1) both',
+        pop: 'pop 0.18s ease-out both',
+        settle: 'settle 2.4s cubic-bezier(0.22, 1, 0.36, 1) both',
+      },
+    },
+  },
+  plugins: [],
+}
