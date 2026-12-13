@@ -44,6 +44,7 @@ function Action({
     <button
       type="button"
       aria-pressed={pressed}
+      data-fx="none"
       onClick={() => {
         setTick((t) => t + 1)
         onClick()
@@ -171,6 +172,7 @@ export default function ProductCard({
           <a
             href="#shop"
             aria-label="View the Aria Lounge Chair"
+            data-fx="full"
             className="grid shrink-0 place-items-center rounded-full bg-white/45 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-6px_10px_rgba(255,255,255,0.3),0_8px_18px_-8px_rgba(47,29,16,0.6)] ring-1 ring-white/60 transition hover:scale-105 hover:bg-white/75"
             style={{ width: em(52), height: em(52) }}
           >
@@ -221,6 +223,7 @@ export default function ProductCard({
         type="button"
         aria-pressed={status === 'added'}
         aria-busy={status === 'loading'}
+        data-fx="full"
         onClick={onToggleCart}
         className="absolute bottom-0 left-0 flex flex-col items-center justify-center rounded-full bg-[#2f1d10] text-[#f5eee0] shadow-[inset_0_2px_3px_rgba(255,255,255,0.28),inset_0_-5px_10px_rgba(0,0,0,0.35),0_10px_24px_-10px_rgba(20,10,4,0.7)] transition hover:scale-105"
         style={{ width: em(96), height: em(96), gap: em(4) }}

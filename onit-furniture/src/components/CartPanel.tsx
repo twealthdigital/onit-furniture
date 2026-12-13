@@ -90,6 +90,7 @@ export default function CartPanel({
                       <button
                         type="button"
                         aria-label="Decrease quantity"
+                        data-fx="subtle"
                         onClick={() => setQty((q) => Math.max(1, q - 1))}
                         className="grid h-7 w-7 place-items-center rounded-full bg-[#f5eee0] transition hover:bg-white"
                       >
@@ -99,6 +100,7 @@ export default function CartPanel({
                       <button
                         type="button"
                         aria-label="Increase quantity"
+                        data-fx="subtle"
                         onClick={() => setQty((q) => q + 1)}
                         className="grid h-7 w-7 place-items-center rounded-full bg-[#f5eee0] transition hover:bg-white"
                       >

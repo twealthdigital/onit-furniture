@@ -48,6 +48,7 @@ export default function FilterDropdown({
       <button
         type="button"
         aria-haspopup="listbox"
+        data-fx="subtle"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className="flex items-start gap-2 rounded-2xl px-2.5 py-1.5 text-left transition hover:bg-white/50"
@@ -79,6 +80,7 @@ export default function FilterDropdown({
               <li key={opt} role="option" aria-selected={active}>
                 <button
                   type="button"
+                  data-fx="subtle"
                   onClick={() => {
                     onChange(opt)
                     setOpen(false)

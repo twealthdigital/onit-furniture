@@ -23,8 +23,9 @@ function Target({ label, href, children }: { label: string; href: string; childr
       rel="noopener noreferrer"
       className="group flex flex-col items-center gap-1.5"
       aria-label={`Share on ${label}`}
+      data-fx="full"
     >
-      <span className={`${brownButton} h-14 w-14 group-hover:scale-105 group-active:scale-95`}>
+      <span data-fx-shape className={`${brownButton} h-14 w-14 group-hover:scale-105 group-active:scale-95`}>
         {children}
       </span>
       <span className="text-[11.5px] font-semibold text-ink/75">{label}</span>

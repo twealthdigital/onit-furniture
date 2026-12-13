@@ -98,6 +98,7 @@ export default function Header({
       <a
         href="/"
         data-header-pill
+        data-fx="subtle"
         aria-label="Onit Furniture home"
         className={`glass flex h-[54px] items-center justify-self-start rounded-full px-5 text-ink transition hover:brightness-95 sm:px-7 ${logoVisible ? '' : 'invisible'}`}
       >
@@ -169,6 +170,7 @@ export default function Header({
             ref={cartRef}
             type="button"
             aria-label={`Cart, ${cartCount} item${cartCount === 1 ? '' : 's'}`}
+            data-fx="full"
             tabIndex={cartOpen && !panelOpen ? 0 : -1}
             onClick={onCartClick}
             aria-expanded={panelOpen}

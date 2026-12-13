@@ -76,6 +76,7 @@ export default function InfoCard() {
             <a
               href="#shop"
               aria-label="Browse the collection"
+              data-fx="full"
               className="-ml-1 grid h-[clamp(2.1rem,2.5cqw,3rem)] w-[clamp(2.1rem,2.5cqw,3rem)] place-items-center rounded-full bg-white text-ink shadow-[0_8px_18px_-8px_rgba(47,29,16,0.5)] transition hover:scale-105"
             >
               <ArrowUpRight size={18} strokeWidth={2.2} />
