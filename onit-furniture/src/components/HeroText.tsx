@@ -10,7 +10,7 @@ export default function HeroText() {
         aria-hidden
         className="pointer-events-none absolute inset-y-0 left-0 hidden xl:block"
         style={{
-          width: 'min(42vw, calc(64vw - 37.7vh))',
+          width: 'min(42cqw, calc(64cqw - 37.7vh))',
           background:
             'linear-gradient(90deg, rgba(34,19,8,0.66) 0%, rgba(34,19,8,0.5) 30%, rgba(34,19,8,0.26) 62%, rgba(34,19,8,0.08) 86%, rgba(34,19,8,0) 100%)',
           backdropFilter: 'blur(5px)',
@@ -27,16 +27,16 @@ export default function HeroText() {
       />
 
       {/* Outer box only positions; the inner box animates (a transform on both would clash) */}
-      <section className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-6 pb-9 text-center sm:px-10 sm:pb-12 xl:inset-x-auto xl:bottom-auto xl:left-[8vw] xl:top-[41%] xl:-translate-y-1/2 xl:p-0">
+      <section className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-6 pb-9 text-center sm:px-10 sm:pb-12 xl:inset-x-auto xl:bottom-auto xl:left-[8cqw] xl:top-[41%] xl:-translate-y-1/2 xl:p-0">
         <div className="animate-rise" style={{ animationDelay: '0.35s' }}>
         <h1
-          className="bg-gradient-to-b from-[#fffdf8] to-[#f0dcbc] bg-clip-text font-extrabold leading-[0.98] tracking-[-0.025em] text-transparent [filter:drop-shadow(0_3px_14px_rgba(30,16,6,0.38))] text-[clamp(2.3rem,9.5vw,3.6rem)] sm:text-[clamp(3rem,8vw,5rem)] xl:text-[clamp(2.4rem,calc((min(43.8vw,65vw-37.7vh)-11vw)/7.6),6.4rem)]"
+          className="bg-gradient-to-b from-[#fffdf8] to-[#f0dcbc] bg-clip-text font-extrabold leading-[0.98] tracking-[-0.025em] text-transparent [filter:drop-shadow(0_3px_14px_rgba(30,16,6,0.38))] text-[clamp(2.3rem,9.5cqw,3.6rem)] sm:text-[clamp(3rem,8cqw,5rem)] xl:text-[clamp(2.4rem,calc((min(43.8cqw,65cqw-37.7vh)-11cqw)/7.6),6.4rem)]"
         >
           Furnish Your
           <br />
           Perfect Space
         </h1>
-        <p className="mx-auto mt-4 max-w-[24em] text-[15px] font-medium leading-snug text-[#fffaf1] [text-shadow:0_1px_12px_rgba(30,16,6,0.55)] sm:text-[17px] xl:mt-[1.1vw] xl:text-[clamp(0.95rem,1.15vw,1.5rem)]">
+        <p className="mx-auto mt-4 max-w-[24em] text-[15px] font-medium leading-snug text-[#fffaf1] [text-shadow:0_1px_12px_rgba(30,16,6,0.55)] sm:text-[17px] xl:mt-[1.1cqw] xl:text-[clamp(0.95rem,1.15cqw,1.5rem)]">
           Discover quality, handcrafted furniture made to bring warmth and timeless style to every
           room.
         </p>

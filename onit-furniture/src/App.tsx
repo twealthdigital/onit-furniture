@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import MaskCapture, { type MaskCaptureHandle } from './components/MaskCapture'
+import CartPanel from './components/CartPanel'
 import Header from './components/Header'
 import HeroText from './components/HeroText'
 import InfoCard from './components/InfoCard'
@@ -13,6 +14,7 @@ export default function App() {
   const [cartOpen, setCartOpen] = useState(false)
   const [cartCount, setCartCount] = useState(0)
   const [bump, setBump] = useState(0)
+  const [panelOpen, setPanelOpen] = useState(false)
   const cartRef = useRef<HTMLButtonElement>(null)
   const captureRef = useRef<MaskCaptureHandle>(null)
   const frameRef = useRef<HTMLDivElement>(null)
@@ -41,6 +43,7 @@ export default function App() {
     try {
       if (status === 'added') {
         // Out again: badge pops away, then the cart slides back and Shop returns
+        setPanelOpen(false)
         setCartCount(0)
         await wait(300)
         setCartOpen(false)
@@ -62,8 +65,8 @@ export default function App() {
 
   return (
     // The cream padding is the thin frame line around the whole screen
-    <main className="h-svh min-h-[620px] w-full relative overflow-hidden bg-[#f5eee0] p-[4px]">
-      <div ref={frameRef} className="relative h-full w-full overflow-hidden rounded-[28px] sm:rounded-[40px] lg:rounded-[56px]">
+    <main className="relative flex h-svh min-h-[620px] w-full overflow-hidden bg-[#f5eee0] p-[4px]">
+      <div ref={frameRef} className="relative h-full min-w-0 flex-1 overflow-hidden rounded-[28px] [container-type:inline-size] sm:rounded-[40px] lg:rounded-[56px]">
         <img
           src={hero}
           alt="Walnut framed armchair in a warm, marble lined living room"
@@ -75,10 +78,24 @@ export default function App() {
         <HeroText />
         <InfoCard />
         <ProductCard status={status} onToggleCart={toggleCart} />
-        <Header cartOpen={cartOpen} cartCount={cartCount} bump={bump} cartRef={cartRef} />
+        <Header
+          cartOpen={cartOpen}
+          cartCount={cartCount}
+          bump={bump}
+          cartRef={cartRef}
+          panelOpen={panelOpen}
+          onCartClick={() => cartCount > 0 && setPanelOpen((v) => !v)}
+        />
         {/* 2px cream inner edge: hides the thin seam where cream shapes meet the rounded corners */}
         <div className="pointer-events-none absolute inset-0 z-40 rounded-[inherit] ring-2 ring-inset ring-[#f5eee0]" />
       </div>
+      {/* Cart panel: the page frame narrows from the right (nothing is cropped, the layout re-fits) */}
+      <CartPanel
+        open={panelOpen}
+        count={cartCount}
+        onClose={() => setPanelOpen(false)}
+        onRemove={toggleCart}
+      />
       {/* Deep brown only in the void outside the rounded bottom-left corner (radius 28 / 40 / 56 + 4px frame) */}
       <div
         aria-hidden

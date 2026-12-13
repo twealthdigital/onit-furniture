@@ -92,7 +92,7 @@ export default function ProductCard({
       style={{
         width: em(340),
         height: em(320),
-        fontSize: 'clamp(13px, min(0.9vw, 1.9vh), 16px)',
+        fontSize: 'clamp(13px, min(0.9cqw, 1.9vh), 16px)',
       }}
     >
       {/* Liquid glass: clear, lightly tinted body */}

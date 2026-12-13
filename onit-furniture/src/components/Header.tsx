@@ -29,11 +29,15 @@ export default function Header({
   cartCount,
   bump,
   cartRef,
+  panelOpen,
+  onCartClick,
 }: {
   cartOpen: boolean
   cartCount: number
   bump: number
   cartRef: RefObject<HTMLButtonElement>
+  panelOpen: boolean
+  onCartClick: () => void
 }) {
   const [category, setCategory] = useState('Any')
   const [room, setRoom] = useState('Any')
@@ -139,7 +143,9 @@ export default function Header({
         <a
           ref={shopRef}
           href="#shop"
-          className="glass group flex h-[60px] items-center gap-3 rounded-full px-7 text-[16px] font-bold text-ink transition hover:brightness-95 sm:px-9"
+          className={`group flex h-[60px] items-center gap-3 rounded-full px-7 text-[16px] font-bold transition-colors duration-500 hover:brightness-95 sm:px-9 ${
+            panelOpen ? 'bg-[#2f1d10] text-[#f5eee0] shadow-[0_10px_28px_-10px_rgba(20,10,4,0.7)]' : 'glass text-ink'
+          }`}
         >
           Shop
           <ArrowRight
@@ -161,9 +167,11 @@ export default function Header({
             type="button"
             aria-label={`Cart, ${cartCount} item${cartCount === 1 ? '' : 's'}`}
             tabIndex={cartOpen ? 0 : -1}
-            className={`glass absolute left-0 top-0 grid h-[60px] w-[60px] place-items-center rounded-full text-ink hover:brightness-95 ${
-              cartOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
-            }`}
+            onClick={onCartClick}
+            aria-expanded={panelOpen}
+            className={`absolute left-0 top-0 grid h-[60px] w-[60px] place-items-center rounded-full transition-colors duration-500 hover:brightness-95 ${
+              panelOpen ? 'bg-[#2f1d10] text-[#f5eee0] shadow-[0_10px_28px_-10px_rgba(20,10,4,0.7)]' : 'glass text-ink'
+            } ${cartOpen ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
           >
             <span key={bump} className={bump ? 'animate-cart-pop' : ''}>
               <ShoppingBag size={22} strokeWidth={2.2} />
