@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import {
   Armchair,
   ArrowUpRight,
@@ -10,6 +10,7 @@ import {
   ShoppingBag,
   TreePine,
 } from 'lucide-react'
+import ShareDialog from './ShareDialog'
 
 // Card outline on a 340 x 320 grid: very round corners (76) and a smooth S-curve bite in the
 // bottom-left where the round cart button sits
@@ -67,21 +68,8 @@ export default function ProductCard({
 }) {
   const [liked, setLiked] = useState(false)
   const [saved, setSaved] = useState(false)
-  const [copied, setCopied] = useState(false)
-
-  const share = async () => {
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: 'Aria Lounge Chair', url: window.location.href })
-      } else {
-        await navigator.clipboard.writeText(window.location.href)
-        setCopied(true)
-        window.setTimeout(() => setCopied(false), 1800)
-      }
-    } catch {
-      /* share sheet closed or clipboard blocked: nothing to do */
-    }
-  }
+  const [shareOpen, setShareOpen] = useState(false)
+  const closeShare = useCallback(() => setShareOpen(false), [])
 
   const icon = { width: '1.2em', height: '1.2em' }
 
@@ -205,7 +193,7 @@ export default function ProductCard({
         <Action label="Save" pressed={saved} onClick={() => setSaved((v) => !v)}>
           <Bookmark style={icon} fill={saved ? 'currentColor' : 'none'} />
         </Action>
-        <Action label={copied ? 'Copied' : 'Share'} onClick={share}>
+        <Action label="Share" onClick={() => setShareOpen(true)}>
           <Share2 style={icon} />
         </Action>
       </div>
@@ -253,6 +241,8 @@ export default function ProductCard({
           {status === 'added' ? 'Added' : status === 'loading' ? 'Adding…' : 'Add to cart'}
         </span>
       </button>
+
+      <ShareDialog open={shareOpen} onClose={closeShare} />
     </aside>
   )
 }

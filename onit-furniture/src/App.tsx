@@ -37,27 +37,40 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
     })
   }
 
-  const toggleCart = async () => {
+  // Take it out again (trash icon in the cart): badge pops away, then the cart slides back and
+  // Shop returns
+  const removeFromCart = async () => {
     if (busy.current) return
     busy.current = true
     try {
-      if (status === 'added') {
-        // Out again: badge pops away, then the cart slides back and Shop returns
-        setPanelOpen(false)
-        setCartCount(0)
-        await wait(300)
-        setCartOpen(false)
-        setStatus('idle')
-        await wait(650)
-      } else {
-        setStatus('loading')
-        await wait(1100)
-        setCartOpen(true)
-        await wait(1050)
-        await captureToCart()
-        setCartCount(1)
-        setStatus('added')
-      }
+      setPanelOpen(false)
+      setCartCount(0)
+      await wait(300)
+      setCartOpen(false)
+      setStatus('idle')
+      await wait(650)
+    } finally {
+      busy.current = false
+    }
+  }
+
+  // The round button on the product card. Once the chair is in the cart, tapping "Added" just
+  // opens the cart so you can see it in there; it no longer removes the item.
+  const toggleCart = async () => {
+    if (status === 'added') {
+      setPanelOpen(true)
+      return
+    }
+    if (busy.current) return
+    busy.current = true
+    try {
+      setStatus('loading')
+      await wait(1100)
+      setCartOpen(true)
+      await wait(1050)
+      await captureToCart()
+      setCartCount(1)
+      setStatus('added')
     } finally {
       busy.current = false
     }
@@ -95,7 +108,7 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
         open={panelOpen}
         count={cartCount}
         onClose={() => setPanelOpen(false)}
-        onRemove={toggleCart}
+        onRemove={removeFromCart}
       />
       {/* Deep brown only in the void outside the rounded bottom-left corner (radius 28 / 40 / 56 + 4px frame) */}
       <div

@@ -34,6 +34,87 @@
   }
 }
 
+/* Share dialog. The backdrop blurs and dims the page; the panel pops out of the centre with a small
+   liquid bounce and eases back in on close. The panel wrapper only moves (transform); its glass
+   layers fade separately because fading a parent would switch off the blur behind them. */
+.share-backdrop {
+  background-color: rgba(28, 16, 8, 0.34);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  backdrop-filter: blur(12px) saturate(1.1);
+}
+.share-backdrop[data-state='in'] {
+  animation: share-backdrop-in 0.5s ease both;
+}
+.share-backdrop[data-state='out'] {
+  animation: share-backdrop-out 0.3s ease both;
+}
+@keyframes share-backdrop-in {
+  from {
+    background-color: rgba(28, 16, 8, 0);
+    -webkit-backdrop-filter: blur(0px) saturate(1);
+    backdrop-filter: blur(0px) saturate(1);
+  }
+}
+@keyframes share-backdrop-out {
+  to {
+    background-color: rgba(28, 16, 8, 0);
+    -webkit-backdrop-filter: blur(0px) saturate(1);
+    backdrop-filter: blur(0px) saturate(1);
+  }
+}
+
+.share-panel[data-state='in'] {
+  animation: share-pop-in 0.8s ease-out both;
+}
+.share-panel[data-state='out'] {
+  animation: share-pop-out 0.3s cubic-bezier(0.4, 0, 1, 1) both;
+}
+@keyframes share-pop-in {
+  0% {
+    transform: scale(0.5, 0.5);
+  }
+  38% {
+    transform: scale(1.07, 0.95);
+  }
+  60% {
+    transform: scale(0.97, 1.03);
+  }
+  80% {
+    transform: scale(1.01, 0.995);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+@keyframes share-pop-out {
+  to {
+    transform: scale(0.86, 0.86);
+  }
+}
+
+.share-fade[data-state='in'] {
+  animation: share-fade-in 0.28s ease-out both;
+}
+.share-fade[data-state='out'] {
+  animation: share-fade-out 0.26s ease-in both;
+}
+@keyframes share-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes share-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .share-panel[data-state] {
+    animation-duration: 0.01s;
+  }
+}
+
 /* While the load screen runs the page is held back: invisible, with every entrance animation paused.
    When the logo has landed the hold is released and the page fades in while its animations play. */
 main {
