@@ -10,29 +10,28 @@ const easeSine = (t: number) => (1 - Math.cos(Math.PI * t)) / 2
 const seg = (t: number, s: number, d: number) => clamp((t - s) / d)
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
-// Timeline in ms, all stretched by K so everything breathes
+// Timeline in ms. The "O" (ring + chair) is drawn slowly on purpose so people can watch it being
+// drawn; the lettering after it is quicker. K stretches the lettering durations.
 const K = 1.9
-const T0 = {
-  dot: 300, // the dot pops in
-  ringS: 300,
-  ringD: 700, // the dot draws the ring
-  armS: 1000,
-  armD: 260, // ...then the chair arm
-  chairS: 1020,
-  chairD: 380, // rest of the chair fills in
-  moveS: 1380,
-  moveD: 520, // the mark slides aside, the wordmark slides out
-  nitS: 1760, // N, I, T are written
-  furnS: 2260, // F-U-R-N-I-T-U-R-E is written
-  exitS: 2700,
-  exitD: 300, // the dot slides away
-  flyS: 3200, // short pause on the finished logo, then the screen closes in around it
+const T = {
+  dot: 600, // the dot pops in
+  ringS: 600,
+  ringD: 2400, // the dot draws the ring, slowly
+  armS: 3000,
+  armD: 800, // ...then the chair arm
+  moveS: 5250, // (chair pieces are drawn one after another between 3800 and 5250)
+  moveD: 1000, // the mark slides aside, the wordmark slides out
+  nitS: 5970, // N, I, T are written
+  furnS: 6920, // F-U-R-N-I-T-U-R-E is written
+  exitS: 7750,
+  exitD: 570, // the dot slides away
+  flyS: 8700, // short pause on the finished logo, then the screen closes in around it
 }
-const T = Object.fromEntries(Object.entries(T0).map(([k, v]) => [k, v * K])) as typeof T0
+
 // After the drawing: the screen closes in around the logo, then the logo (in its container) moves up
-const P1_D = 1300 // whole screen -> rounded container around the logo
-const P1_HOLD = 350
-const P2_D = 1700 // container + logo move to the header logo
+const P1_D = 800 // whole screen -> rounded container around the logo
+const P1_HOLD = 120
+const P2_D = 1000 // container + logo move to the header logo
 const ENTER_D = 1100 // the website comes in
 
 type Rect = { left: number; top: number; width: number; height: number; r: number }
@@ -108,9 +107,13 @@ export default function Loader({ onLanded, onDone }: { onLanded: () => void; onD
 
     const ring = prep(q('o-ring'), T.ringS, T.ringD, 8)
     const arm = prep(q('chair-arm'), T.armS, T.armD, 8)
-    const chair = ['chair-back', 'chair-seat', 'chair-leg-rear'].map((id) =>
-      prep(q(id), T.chairS, T.chairD, 8),
+    // The chair is drawn piece by piece, the dot leading each one
+    const chairStart = [3800, 4400, 4900]
+    const chairDur = [600, 500, 350]
+    const chair = ['chair-back', 'chair-seat', 'chair-leg-rear'].map((id, i) =>
+      prep(q(id), chairStart[i], chairDur[i], 8),
     )
+    const chairSeq = [arm, ...chair]
     const nitDur = [260, 170, 240].map((v) => v * K)
     const nitStart = [0, 190, 300].map((v) => v * K)
     const nit = ['letter-n', 'letter-i', 'letter-t'].map((id, i) =>
@@ -170,9 +173,14 @@ export default function Loader({ onLanded, onDone }: { onLanded: () => void; onD
       const firstN = pointOf(nit[0], 0, nitX)
       if (t < T.armS) {
         ;({ x, y } = pointOf(ring, prog(ring, t), 0))
+      } else if (t < T.moveS) {
+        const it = lastStarted(chairSeq, t)
+        ;({ x, y } = pointOf(it, prog(it, t), 0))
       } else if (t < T.nitS) {
-        const a = pointOf(arm, prog(arm, t), 0)
-        const travel = easeSine(seg(t, T.armS + T.armD, T.nitS - T.armS - T.armD))
+        // The dot carries on to where the N will be written
+        const last = chair[chair.length - 1]
+        const a = pointOf(last, 1, 0)
+        const travel = easeSine(seg(t, T.moveS, T.nitS - T.moveS))
         x = lerp(a.x, firstN.x, travel)
         y = lerp(a.y, firstN.y, travel)
       } else if (t < T.furnS) {
