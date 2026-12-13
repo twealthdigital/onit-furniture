@@ -14,11 +14,11 @@ function Cap({ side }: { side: 'l' | 'r' }) {
       aria-hidden
       viewBox="0 0 117 76"
       preserveAspectRatio="none"
-      className={`absolute top-0 hidden h-full w-[117px] xl:block ${
+      className={`absolute -top-px hidden h-[calc(100%+1px)] w-[117px] xl:block ${
         side === 'l' ? 'right-[calc(100%-21px)]' : 'left-[calc(100%-21px)] [transform:scaleX(-1)]'
       }`}
     >
-      <path d="M0 0H117V76C49 76 36 0 0 0Z" fill="#f5eee0" />
+      <path d="M0 0H117V76C46 76 30 0 0 0Z" fill="#f5eee0" />
     </svg>
   )
 }
@@ -40,10 +40,10 @@ export default function Header() {
       </a>
 
       {/* Filters: flush with the top edge on desktop, its own row on small screens */}
-      <div className="relative order-3 col-span-2 [filter:drop-shadow(0_10px_14px_rgba(47,29,16,0.3))] xl:order-none xl:col-span-1 xl:-mt-4 xl:h-[76px]">
+      <div className="relative order-3 col-span-2 [filter:drop-shadow(0_6px_12px_rgba(47,29,16,0.2))] xl:order-none xl:col-span-1 xl:-mt-4 xl:h-[76px]">
         <span
           aria-hidden
-          className="glass absolute inset-0 rounded-[28px] shadow-none xl:inset-x-5 xl:rounded-none"
+          className="glass absolute inset-0 rounded-[28px] shadow-none xl:-top-px xl:inset-x-5 xl:rounded-none"
         />
         <Cap side="l" />
         <Cap side="r" />
