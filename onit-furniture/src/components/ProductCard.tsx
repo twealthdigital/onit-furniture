@@ -23,9 +23,6 @@ const svgUri = (inner: string) =>
     `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 320' preserveAspectRatio='none'>${inner}</svg>`,
   )}")`
 const MASK = svgUri(`<path d='${SHAPE}'/>`)
-// A band hugging the edge: the glass is thicker and brighter there, like a liquid lens rim
-const BAND = svgUri(`<path d='${SHAPE}' fill='none' stroke='#fff' stroke-width='30'/>`)
-
 // Sizes below are in em, 16 units = 1em, so the whole card scales with the screen
 const em = (n: number) => `${n / 16}em`
 
@@ -93,10 +90,10 @@ export default function ProductCard() {
         fontSize: 'clamp(13px, min(0.9vw, 1.9vh), 16px)',
       }}
     >
-      {/* Liquid glass: clear, lightly tinted body... */}
+      {/* Liquid glass: clear, lightly tinted body */}
       <div
         aria-hidden
-        className="absolute inset-0 bg-[#fff7ea]/30 backdrop-blur-[14px] backdrop-brightness-110 backdrop-saturate-[1.9]"
+        className="absolute inset-0 bg-[#fff7ea]/30 backdrop-blur-[14px] backdrop-brightness-105 backdrop-saturate-[1.3]"
         style={{
           maskImage: MASK,
           WebkitMaskImage: MASK,
@@ -104,20 +101,7 @@ export default function ProductCard() {
           WebkitMaskSize: '100% 100%',
         }}
       />
-      {/* ...with a brighter, barely blurred rim that reads as the thick curved edge of the glass */}
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-white/20 backdrop-blur-[2px] backdrop-brightness-[1.35] backdrop-saturate-[2.2]"
-        style={{
-          maskImage: `${BAND}, ${MASK}`,
-          WebkitMaskImage: `${BAND}, ${MASK}`,
-          maskSize: '100% 100%',
-          WebkitMaskSize: '100% 100%',
-          maskComposite: 'intersect',
-          WebkitMaskComposite: 'source-in',
-        }}
-      />
-      {/* Specular light: sheen across the body, glow inside the rim and a sharp edge line */}
+      {/* Specular light: soft sheen across the body, faint glow inside the edge and a thin edge line */}
       <svg aria-hidden viewBox="0 0 340 320" className="absolute inset-0 h-full w-full">
         <defs>
           <clipPath id="lg-clip">
@@ -144,11 +128,11 @@ export default function ProductCard() {
             d={SHAPE}
             fill="none"
             stroke="url(#lg-rim)"
-            strokeWidth="16"
-            opacity="0.6"
+            strokeWidth="7"
+            opacity="0.3"
             filter="url(#lg-soft)"
           />
-          <path d={SHAPE} fill="none" stroke="url(#lg-rim)" strokeWidth="3" />
+          <path d={SHAPE} fill="none" stroke="url(#lg-rim)" strokeWidth="2" opacity="0.85" />
         </g>
         <path d={SHAPE} fill="none" stroke="#fff" strokeOpacity="0.28" strokeWidth="0.8" />
       </svg>
