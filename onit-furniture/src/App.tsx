@@ -7,7 +7,7 @@ import hero from './assets/hero-chair.webp'
 export default function App() {
   return (
     // The cream padding is the thin frame line around the whole screen
-    <main className="h-svh min-h-[620px] w-full overflow-hidden bg-[#f5eee0] p-[6px]">
+    <main className="h-svh min-h-[620px] w-full overflow-hidden bg-[#f5eee0] p-[4px]">
       <div className="relative h-full w-full overflow-hidden rounded-[28px] sm:rounded-[40px] lg:rounded-[56px]">
         <img
           src={hero}
@@ -21,6 +21,8 @@ export default function App() {
         <SideRail />
         <InfoCard />
         <Header />
+        {/* 2px cream inner edge: hides the thin seam where cream shapes meet the rounded corners */}
+        <div className="pointer-events-none absolute inset-0 z-40 rounded-[inherit] ring-2 ring-inset ring-[#f5eee0]" />
       </div>
     </main>
   )

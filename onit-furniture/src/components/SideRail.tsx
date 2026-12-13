@@ -144,10 +144,10 @@ export default function SideRail() {
         </div>
         <svg
           aria-hidden
-          viewBox="0 0 170 60"
-          className="pointer-events-none -mt-px block h-[60px] w-[170px]"
+          viewBox="0 0 210 78"
+          className="pointer-events-none -mt-px block h-[78px] w-[210px]"
         >
-          <path d="M0 0H100C100 30 124 60 170 60H0Z" fill={CREAM} />
+          <path d="M0 0H100A110 78 0 0 0 210 78H0Z" fill={CREAM} />
         </svg>
       </div>
     </nav>
