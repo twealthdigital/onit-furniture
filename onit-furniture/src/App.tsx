@@ -31,6 +31,15 @@ export default function App() {
         aria-hidden
         className="pointer-events-none absolute bottom-0 left-0 z-50 h-8 w-8 bg-[radial-gradient(circle_at_100%_0,transparent_26px,#2a1a10_26.5px)] sm:h-11 sm:w-11 sm:bg-[radial-gradient(circle_at_100%_0,transparent_38px,#2a1a10_38.5px)] lg:h-[60px] lg:w-[60px] lg:bg-[radial-gradient(circle_at_100%_0,transparent_54px,#2a1a10_54.5px)]"
       />
+      {/* Soft fades: the brown dissolves into the cream frame along the left and bottom edges instead of stopping hard */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute bottom-8 left-0 z-50 h-24 w-[6px] bg-[linear-gradient(to_top,#2a1a10,rgba(42,26,16,0.55)_35%,rgba(42,26,16,0.15)_70%,transparent)] sm:bottom-11 lg:bottom-[60px]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute bottom-0 left-8 z-50 h-[6px] w-24 bg-[linear-gradient(to_right,#2a1a10,rgba(42,26,16,0.55)_35%,rgba(42,26,16,0.15)_70%,transparent)] sm:left-11 lg:left-[60px]"
+      />
     </main>
   )
 }
