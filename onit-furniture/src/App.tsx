@@ -4,7 +4,7 @@ import hero from './assets/hero-chair.webp'
 export default function App() {
   return (
     // The cream padding is the thin frame line around the whole screen
-    <main className="h-svh min-h-[620px] w-full overflow-hidden bg-[#f5eee0] p-[2px]">
+    <main className="h-svh min-h-[620px] w-full overflow-hidden bg-[#f5eee0] p-[6px]">
       <div className="relative h-full w-full overflow-hidden rounded-[28px] sm:rounded-[40px] lg:rounded-[56px]">
         <img
           src={hero}
