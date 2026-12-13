@@ -12,8 +12,6 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
-const CREAM = '#f5eee0'
-
 function Round({
   icon: Icon,
   label,
@@ -35,8 +33,8 @@ function Round({
       onClick={onClick}
       className={`grid shrink-0 place-items-center rounded-full transition duration-200 ${size} ${
         active
-          ? 'bg-white text-ink shadow-[0_6px_14px_-6px_rgba(47,29,16,0.45)]'
-          : 'bg-[#f5eee0] text-ink/60 shadow-[0_6px_14px_-8px_rgba(47,29,16,0.5)] hover:bg-white hover:text-ink'
+          ? 'bg-hi text-ink shadow-[0_6px_14px_-6px_rgba(47,29,16,0.45)]'
+          : 'bg-cream text-ink/60 shadow-[0_6px_14px_-8px_rgba(47,29,16,0.5)] hover:bg-hi hover:text-ink'
       }`}
     >
       <Icon size={18} strokeWidth={active ? 2.3 : 1.9} />
@@ -85,18 +83,18 @@ export default function SideRail({
       <div className="flex flex-col">
         {/* Profile + alerts: two standalone circles inside one shared capsule */}
         <div className="pointer-events-auto mb-7 flex w-[92px] justify-center">
-          <div className="flex flex-col items-center gap-2 rounded-full bg-[#f5eee0] p-2 shadow-[0_12px_26px_-12px_rgba(47,29,16,0.6)]">
+          <div className="flex flex-col items-center gap-2 rounded-full bg-cream p-2 shadow-[0_12px_26px_-12px_rgba(47,29,16,0.6)]">
             <button
               type="button"
               aria-label="Profile"
-              className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#a2693c] to-[#5b3720] text-[#f5eee0] ring-[3px] ring-white transition hover:brightness-110"
+              className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#a2693c] to-[#5b3720] text-[#f5eee0] ring-[3px] ring-hi transition hover:brightness-110"
             >
               <User size={20} strokeWidth={2} />
             </button>
             <button
               type="button"
               aria-label="Notifications"
-              className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[#ebe0cb] text-ink/60 transition hover:bg-[#e4d7bd] hover:text-ink"
+              className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-cream2 text-ink/60 transition hover:bg-hi hover:text-ink"
             >
               <Bell size={18} strokeWidth={1.9} />
             </button>
@@ -104,23 +102,34 @@ export default function SideRail({
         </div>
 
         {/* Pill 3: settings + theme, then the sweep into the bottom edge */}
-        <div className="pointer-events-auto relative flex w-[100px] flex-col items-center gap-2 rounded-t-[48px] bg-[#f5eee0] py-3.5">
+        <div className="pointer-events-auto relative flex w-[100px] flex-col items-center gap-2 rounded-t-[48px] bg-cream py-3.5">
           <Round icon={Settings} label="Settings" />
-          <div className="flex flex-col gap-1 rounded-full bg-[#ebe0cb] p-1">
-            <Round
-              icon={Moon}
-              label="Dark mode"
-              active={mode === 'dark'}
-              onClick={() => setMode('dark')}
-              size="h-[38px] w-[38px]"
+          <div className="relative flex flex-col gap-1 rounded-full bg-cream2 p-1">
+            {/* One highlight circle that glides between moon and sun */}
+            <span
+              aria-hidden
+              className="theme-knob absolute left-1 top-1 h-[38px] w-[38px] rounded-full bg-hi shadow-[0_6px_14px_-6px_rgba(47,29,16,0.45)] transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.35,1)]"
+              style={{ transform: `translateY(${mode === 'dark' ? 0 : 42}px)` }}
             />
-            <Round
-              icon={Sun}
-              label="Light mode"
-              active={mode === 'light'}
-              onClick={() => setMode('light')}
-              size="h-[38px] w-[38px]"
-            />
+            {(
+              [
+                ['dark', Moon, 'Dark mode'],
+                ['light', Sun, 'Light mode'],
+              ] as const
+            ).map(([target, Icon, label]) => (
+              <button
+                key={target}
+                type="button"
+                aria-label={label}
+                aria-pressed={mode === target}
+                onClick={() => setMode(target)}
+                className={`relative grid h-[38px] w-[38px] place-items-center rounded-full ${
+                  mode === target ? 'text-ink' : 'text-ink/60 hover:text-ink'
+                }`}
+              >
+                <Icon size={18} strokeWidth={mode === target ? 2.3 : 1.9} />
+              </button>
+            ))}
           </div>
         </div>
         <svg
@@ -128,7 +137,7 @@ export default function SideRail({
           viewBox="0 0 210 78"
           className="pointer-events-none -mt-px block h-[78px] w-[210px]"
         >
-          <path d="M0 0H100A110 78 0 0 0 210 78H0Z" fill={CREAM} />
+          <path d="M0 0H100A110 78 0 0 0 210 78H0Z" className="fill-cream" />
         </svg>
       </div>
     </nav>

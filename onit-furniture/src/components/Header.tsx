@@ -19,7 +19,7 @@ function Cap({ side }: { side: 'l' | 'r' }) {
         side === 'l' ? 'right-[calc(100%-21px)]' : 'left-[calc(100%-21px)] [transform:scaleX(-1)]'
       }`}
     >
-      <path d="M0 -1H150V76C75 76 75 0 0 0Z" fill="#f5eee0" />
+      <path d="M0 -1H150V76C75 76 75 0 0 0Z" className="fill-cream" />
     </svg>
   )
 }
