@@ -42,7 +42,7 @@ export default function CartPanel({
     <aside
       aria-label="Cart"
       aria-hidden={!open}
-      className={`h-full shrink-0 overflow-hidden bg-[#f5eee0] text-ink transition-[width,visibility] duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] max-sm:fixed max-sm:inset-0 max-sm:z-[90] max-sm:!w-auto ${
+      className={`h-full shrink-0 overflow-hidden bg-[#f5eee0] text-ink [--ink:47_29_16] transition-[width,visibility] duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] max-sm:fixed max-sm:inset-0 max-sm:z-[90] max-sm:!w-auto ${
         open ? 'visible' : 'invisible max-sm:hidden'
       }`}
       style={{ width: open ? W : 0 }}

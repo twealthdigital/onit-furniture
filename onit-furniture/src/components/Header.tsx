@@ -19,7 +19,7 @@ function Cap({ side }: { side: 'l' | 'r' }) {
         side === 'l' ? 'right-[calc(100%-21px)]' : 'left-[calc(100%-21px)] [transform:scaleX(-1)]'
       }`}
     >
-      <path d="M0 -1H150V76C75 76 75 0 0 0Z" fill="#f5eee0" />
+      <path d="M0 -1H150V76C75 76 75 0 0 0Z" style={{ fill: 'var(--surface, #f5eee0)' }} />
     </svg>
   )
 }
@@ -182,7 +182,7 @@ export default function Header({
               <ShoppingBag size={20} strokeWidth={2.2} />
             </span>
             <span
-              className={`absolute -right-0.5 -top-0.5 grid h-[22px] min-w-[22px] place-items-center rounded-full bg-[#2f1d10] text-[11px] font-bold text-[#f5eee0] ring-2 ring-[#f5eee0] transition-transform duration-300 ${
+              className={`absolute -right-0.5 -top-0.5 grid h-[22px] min-w-[22px] place-items-center rounded-full bg-[color:var(--drop)] text-[11px] font-bold text-[color:var(--ondrop)] ring-2 ring-[color:var(--surface)] transition-transform duration-300 ${
                 cartCount ? 'scale-100' : 'scale-0'
               }`}
             >

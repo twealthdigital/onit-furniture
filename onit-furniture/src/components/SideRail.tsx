@@ -9,26 +9,29 @@ import {
 import {
   Bell,
   House,
-  MessageSquare,
+  LayoutGrid,
   Search,
   Settings,
+  Sofa,
   Store,
   User,
   type LucideIcon,
 } from 'lucide-react'
 
+import { views, type View } from '../views'
+
 const CREAM = '#f5eee0'
-const BROWN = '#2f1d10'
 const SIZE = 44
-const GAP = 'clamp(14px,3.2vh,26px)'
+const GAP = 'clamp(8px,2.2vh,22px)'
 const SPRING = 'cubic-bezier(0.3,1.2,0.5,1)'
 const SEARCH = 1
 
 const nav: { id: string; label: string; icon: LucideIcon }[] = [
   { id: 'home', label: 'Home', icon: House },
   { id: 'search', label: 'Search', icon: Search },
+  { id: 'collections', label: 'Collections', icon: Sofa },
+  { id: 'categories', label: 'Categories', icon: LayoutGrid },
   { id: 'shop', label: 'Shop', icon: Store },
-  { id: 'chat', label: 'Messages', icon: MessageSquare },
 ]
 
 // Dock-style wave around the hovered icon: it swells and bulges out to the right, its neighbours
@@ -49,12 +52,12 @@ type Geo = { tops: number[]; left: number; height: number }
 // Search is special: the headline lifts, then a glass bar grows out of the search icon.
 export default function SideRail({
   onSearchLift,
-  shopOpen = false,
-  onShop,
+  view = null,
+  onView,
 }: {
   onSearchLift?: (lifted: boolean) => void
-  shopOpen?: boolean
-  onShop?: (open: boolean) => void
+  view?: View | null
+  onView?: (view: View | null) => void
 }) {
   const [page, setPage] = useState('home')
   const [hover, setHover] = useState<number | null>(null)
@@ -118,8 +121,8 @@ export default function SideRail({
       return
     }
     clearTimers()
-    // The shop is open exactly while its icon is the active one
-    onShop?.(id === 'shop')
+    // A page of the shop is open exactly while its icon is the active one
+    onView?.(views.includes(id) ? (id as View) : null)
     if (page === 'search') {
       // The bar tucks back into the icon first, then the drop moves on and the headline settles
       setBar(false)
@@ -130,7 +133,7 @@ export default function SideRail({
     } else if (id === 'search') {
       // The drop slides to search, the headline lifts and the bar is already coming out of the
       // icon at the same time (no waiting for the headline to finish)
-      beforeRef.current = page === 'shop' ? 'home' : page
+      beforeRef.current = views.includes(page) ? 'home' : page
       goTo(from, id)
       onSearchLift?.(true)
       later(() => setBar(true), 40)
@@ -144,13 +147,13 @@ export default function SideRail({
   const selectRef = useRef(select)
   selectRef.current = select
 
-  // The shop can also be opened or closed from elsewhere (header Shop button, X, Escape, dock):
+  // The pages can also be opened or closed from elsewhere (header Shop button, X, Escape, dock):
   // the active icon follows
   useEffect(() => {
-    if (shopOpen && page !== 'shop') selectRef.current('shop')
-    else if (!shopOpen && page === 'shop') selectRef.current('home')
+    if (view && page !== view) selectRef.current(view)
+    else if (!view && views.includes(page)) selectRef.current('home')
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shopOpen])
+  }, [view])
   useEffect(() => {
     if (page !== 'search') return
     const onDown = (e: PointerEvent) => {
@@ -179,9 +182,9 @@ export default function SideRail({
       width: SIZE + 2 * grow,
       top: geo.tops[ai] - grow,
       bottom: geo.height - (geo.tops[ai] + SIZE + grow),
-      background: BROWN,
+      background: 'var(--drop)',
       // Cream outline so the brown stays visible on the dark photo
-      boxShadow: `0 0 0 3px ${CREAM}, 0 10px 22px -10px rgba(47,29,16,0.75)`,
+      boxShadow: '0 0 0 3px var(--surface), 0 10px 22px -10px rgba(47,29,16,0.75)',
       transform: `scaleX(${travel ? 0.9 : 1})`,
       transition: ready
         ? `top ${travel === 'down' ? trail : travel === 'up' ? lead : norm}, bottom ${
@@ -210,7 +213,7 @@ export default function SideRail({
       <div
         ref={boxRef}
         data-rail-box
-        className="pointer-events-auto relative mt-[clamp(28px,10vh,96px)] flex w-[104px] flex-col items-center pl-1"
+        className="pointer-events-auto relative mt-[clamp(14px,6vh,96px)] flex w-[104px] flex-col items-center pl-1"
         // Scroll story: the icons slide away to the left, stretching a little like liquid
         style={{
           gap: GAP,
@@ -234,7 +237,7 @@ export default function SideRail({
                   className="h-[44px] w-[44px] rounded-full"
                   style={{
                     transform: `translateX(${w.shift}px) scale(${w.scale})`,
-                    background: hover === i ? '#fff' : CREAM,
+                    background: hover === i ? 'var(--hover)' : 'var(--surface)',
                     opacity: active ? 0 : 1,
                     boxShadow: '0 6px 14px -8px rgba(47,29,16,0.5)',
                     transition: `transform 300ms ${SPRING}, opacity 200ms ease ${
@@ -265,7 +268,7 @@ export default function SideRail({
           >
             <div
               aria-hidden
-              className="absolute inset-0 rounded-full bg-[#f5eee0] shadow-[0_10px_28px_-10px_rgba(47,29,16,0.45)]"
+              className="absolute inset-0 rounded-full bg-[color:var(--surface)] shadow-[0_10px_28px_-10px_rgba(47,29,16,0.45)]"
               style={{ opacity: bar ? 1 : 0, transition: bar ? 'opacity 100ms' : 'opacity 120ms 140ms' }}
             />
             <input
@@ -321,7 +324,7 @@ export default function SideRail({
                   aria-pressed={active}
                   onClick={() => select(id)}
                   className={`grid h-[44px] w-[44px] place-items-center rounded-full transition-colors duration-300 ${
-                    active ? 'text-[#f5eee0]' : 'text-ink/60 hover:text-ink'
+                    active ? 'text-[color:var(--ondrop)]' : 'text-ink/60 hover:text-ink'
                   }`}
                 >
                   <Icon size={18} strokeWidth={active ? 2.3 : 1.9} />
@@ -351,14 +354,14 @@ export default function SideRail({
             <button
               type="button"
               aria-label="Notifications"
-              className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[#ebe0cb] text-ink/60 transition hover:bg-[#e4d7bd] hover:text-ink"
+              className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[color:var(--surface2)] text-ink/60 transition hover:bg-[color:var(--hover)] hover:text-ink"
             >
               <Bell size={18} strokeWidth={1.9} />
             </button>
             <button
               type="button"
               aria-label="Settings"
-              className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[#ebe0cb] text-ink/60 transition hover:bg-[#e4d7bd] hover:text-ink"
+              className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[color:var(--surface2)] text-ink/60 transition hover:bg-[color:var(--hover)] hover:text-ink"
             >
               <Settings size={18} strokeWidth={1.9} />
             </button>

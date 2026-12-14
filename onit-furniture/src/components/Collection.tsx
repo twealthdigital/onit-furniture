@@ -2,36 +2,9 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { ArrowUpRight, Check, ShoppingBag } from 'lucide-react'
 import { flyToCart } from '../flyToCart'
 import { pieces, type Piece } from '../pieces'
+import { useCountUp } from '../useCountUp'
 
 const naira = (n: number) => `₦${n.toLocaleString('en-NG')}`
-
-// The price rolls from the old figure to the new one when another piece is picked
-function useCountUp(value: number, ms = 900) {
-  const [shown, setShown] = useState(value)
-  const from = useRef(value)
-  useEffect(() => {
-    const start = from.current
-    if (start === value) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      from.current = value
-      setShown(value)
-      return
-    }
-    const t0 = performance.now()
-    let raf = 0
-    const step = (now: number) => {
-      const t = Math.min(1, (now - t0) / ms)
-      const k = 1 - Math.pow(1 - t, 4)
-      const v = t < 1 ? Math.round(start + (value - start) * k) : value
-      from.current = v
-      setShown(v)
-      if (t < 1) raf = requestAnimationFrame(step)
-    }
-    raf = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(raf)
-  }, [value, ms])
-  return shown
-}
 
 function Card({
   piece,

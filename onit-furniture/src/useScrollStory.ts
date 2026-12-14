@@ -110,7 +110,7 @@ export function useScrollStory(
       if (on && q) {
         const m = box.main
         const g = Math.max(0, grow)
-        const height = lerp(lerp(q.height, 188, down), 431, g)
+        const height = lerp(lerp(q.height, 188, down), 487, g)
         const r = lerp(52, 38, down)
         const px = (v: number) => `${v.toFixed(1)}px`
         css(dock, 'left', px(lerp(q.left - m.left, 18, down)))
@@ -121,8 +121,8 @@ export function useScrollStory(
         css(dock, 'box-shadow', `0 18px 40px -18px rgba(0,0,0,${(0.6 * down).toFixed(2)})`)
         css(dock, '--pad', px(lerp(8, 15, down)))
         css(dock, '--nudge', px(2 * (1 - down)))
-        for (let i = 0; i < 4; i++) {
-          css(dock, `--in${i}`, easeIO(seg(p, 0.56 + i * 0.05, 0.72 + i * 0.05)).toFixed(3))
+        for (let i = 0; i < 5; i++) {
+          css(dock, `--in${i}`, easeIO(seg(p, 0.54 + i * 0.045, 0.7 + i * 0.045)).toFixed(3))
         }
       }
 

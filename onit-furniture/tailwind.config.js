@@ -7,7 +7,7 @@ export default {
         sans: ['"Plus Jakarta Sans Variable"', 'system-ui', 'sans-serif'],
       },
       colors: {
-        ink: '#2f1d10',
+        ink: 'rgb(var(--ink) / <alpha-value>)',
         muted: '#7d5f4a',
       },
       boxShadow: {

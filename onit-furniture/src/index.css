@@ -17,7 +17,7 @@
 @layer components {
   /* Solid cream surface used by the header pieces */
   .glass {
-    background: #f5eee0;
+    background: var(--surface, #f5eee0);
     box-shadow: 0 10px 28px -10px rgba(47, 29, 16, 0.4);
   }
 
@@ -121,7 +121,14 @@
 /* While the load screen runs the page is held back: invisible, with every entrance animation paused.
    When the logo has landed the hold is released and the page fades in while its animations play. */
 main {
-  transition: opacity 1.1s ease;
+  transition:
+    opacity 1.1s ease,
+    --surface 0.7s ease,
+    --surface2 0.7s ease,
+    --drop 0.7s ease,
+    --ondrop 0.7s ease,
+    --hover 0.7s ease,
+    --ink 0.7s ease;
 }
 html[data-intro-hold] main {
   opacity: 0;
@@ -184,4 +191,55 @@ html[data-intro-hold] {
 /* The shop is open: the page behind stays where it is */
 html.shop-open {
   overflow: hidden;
+}
+
+/* Frame colours. They are registered so that changing them fades instead of snapping:
+   the cream frame, header pills, side rail and logo turn brown while a page of the shop is open */
+@property --surface {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f5eee0;
+}
+@property --surface2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ebe0cb;
+}
+@property --drop {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2f1d10;
+}
+@property --ondrop {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f5eee0;
+}
+@property --hover {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffffff;
+}
+@property --ink {
+  syntax: '<number>+';
+  inherits: true;
+  initial-value: 47 29 16;
+}
+:root {
+  --ink: 47 29 16;
+}
+main {
+  --cream: var(--surface);
+}
+main.theme-brown {
+  --surface: #2a1a10;
+  --surface2: #3b2616;
+  --drop: #f5eee0;
+  --ondrop: #2a1a10;
+  --hover: #4d3220;
+  --ink: 245 238 224;
+}
+/* Pages that sit on the frame keep their own dark-brown text */
+[data-page] {
+  --ink: 47 29 16;
 }

@@ -3,8 +3,11 @@ import MaskCapture, { type MaskCaptureHandle } from './components/MaskCapture'
 import CartPanel, { type CartItem } from './components/CartPanel'
 import Collection from './components/Collection'
 import StoryDock from './components/StoryDock'
-import { hero as heroPiece, type Piece } from './pieces'
+import { hero as heroPiece, type Piece, type Product } from './pieces'
 import Shop from './components/Shop'
+import CollectionsPage from './components/CollectionsPage'
+import CategoriesPage from './components/CategoriesPage'
+import type { View } from './views'
 import Header from './components/Header'
 import HeroText from './components/HeroText'
 import InfoCard from './components/InfoCard'
@@ -38,7 +41,8 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
   const [bump, setBump] = useState(0)
   const [panelOpen, setPanelOpen] = useState(false)
   const [searchLift, setSearchLift] = useState(false)
-  const [shopOpen, setShopOpen] = useState(false)
+  const [view, setView] = useState<View | null>(null)
+  const [shopCat, setShopCat] = useState<string | null>(null)
   const cartRef = useRef<HTMLButtonElement>(null)
   const captureRef = useRef<MaskCaptureHandle>(null)
   const frameRef = useRef<HTMLDivElement>(null)
@@ -51,18 +55,25 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
   // Any "#shop" link on the page (header Shop button, the arrows on the cards) opens the shop
   useEffect(() => {
     const onHash = () => {
-      if (window.location.hash === '#shop') setShopOpen(true)
+      if (window.location.hash === '#shop') setView('shop')
     }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
-  const closeShop = useCallback(() => {
-    setShopOpen(false)
+  const closeView = useCallback(() => {
+    setView(null)
     if (window.location.hash === '#shop') {
       window.history.replaceState(null, '', window.location.pathname + window.location.search)
     }
   }, [])
-  const toggleShop = useCallback((open: boolean) => (open ? setShopOpen(true) : closeShop()), [closeShop])
+  const openView = useCallback((v: View | null) => (v ? setView(v) : closeView()), [closeView])
+  useEffect(() => {
+    if (!view) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeView()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [view, closeView])
+  const addProduct = (p: Product) => (p.piece ? addPiece(p.piece) : addAria())
 
   const addItem = (item: Omit<CartItem, 'qty'>) =>
     setItems((list) =>
@@ -148,7 +159,7 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
     // show keeps playing inside the rounded cream frame while you scroll.
     <div ref={wrapRef} style={{ height: 'calc(max(100svh, 620px) + 240vh)' }}>
     {/* The cream padding is the thin frame line around the whole screen */}
-    <main ref={mainRef} className="sticky top-0 flex h-svh min-h-[620px] w-full overflow-hidden bg-[#f5eee0] p-[4px]">
+    <main ref={mainRef} className={`sticky top-0 flex h-svh min-h-[620px] w-full overflow-hidden bg-[color:var(--surface)] p-[4px] ${view ? 'theme-brown' : ''}`}>
       <div ref={frameRef} className="relative h-full min-w-0 flex-1 overflow-hidden rounded-[28px] [container-type:inline-size] sm:rounded-[40px] lg:rounded-[56px]">
         <div data-hero-layer className="absolute inset-0">
           <img
@@ -166,7 +177,15 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
             each frame by useScrollStory) */}
         <div ref={sheetRef} aria-hidden className="pointer-events-none invisible absolute inset-0 z-[21]" />
         <Collection onAdd={addPiece} />
-        <Shop open={shopOpen} onClose={closeShop} onAddPiece={addPiece} onAddHero={addAria} />
+        <CollectionsPage open={view === 'collections'} onAdd={addProduct} />
+        <CategoriesPage
+          open={view === 'categories'}
+          onPick={(c) => {
+            setShopCat(c)
+            setView('shop')
+          }}
+        />
+        <Shop open={view === 'shop'} category={shopCat} onCategory={setShopCat} onClose={closeView} onAdd={addProduct} />
         <div data-hero-layer>
           {/* Product card drops down and fades as you scroll */}
           <div
@@ -180,7 +199,7 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
           </div>
         </div>
         <Header
-          cartOpen={cartOpen || inCollection || shopOpen || items.length > 0}
+          cartOpen={cartOpen || inCollection || !!view || items.length > 0}
           cartCount={cartCount}
           bump={bump}
           cartRef={cartRef}
@@ -189,7 +208,7 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
           onCartClick={() => setPanelOpen((v) => !v)}
         />
         {/* 2px cream inner edge: hides the thin seam where cream shapes meet the rounded corners */}
-        <div className="pointer-events-none absolute inset-0 z-40 rounded-[inherit] ring-2 ring-inset ring-[#f5eee0]" />
+        <div className="pointer-events-none absolute inset-0 z-40 rounded-[inherit] ring-2 ring-inset ring-[color:var(--surface)]" />
       </div>
       {/* Cart panel: the page frame narrows from the right (nothing is cropped, the layout re-fits) */}
       <CartPanel
@@ -209,8 +228,8 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
       />
       <MaskCapture ref={captureRef} />
       {/* Rail sits in front of the left and bottom frame line */}
-      <SideRail onSearchLift={setSearchLift} shopOpen={shopOpen} onShop={toggleShop} />
-      <StoryDock ref={dockRef} onShop={toggleShop} />
+      <SideRail onSearchLift={setSearchLift} view={view} onView={openView} />
+      <StoryDock ref={dockRef} onView={openView} />
     </main>
     </div>
   )

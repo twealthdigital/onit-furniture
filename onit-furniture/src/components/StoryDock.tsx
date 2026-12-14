@@ -1,32 +1,34 @@
 import { forwardRef, useState, type CSSProperties } from 'react'
-import { Bell, House, MessageSquare, Search, Settings, Store, User } from 'lucide-react'
+import { Bell, House, LayoutGrid, Search, Settings, Sofa, Store, User } from 'lucide-react'
 import { scrollToStory } from '../scrollStory'
+import { views, type View } from '../views'
 
 const nav = [
   { id: 'home', label: 'Home', icon: House },
   { id: 'search', label: 'Search', icon: Search },
+  { id: 'collections', label: 'Collections', icon: Sofa },
+  { id: 'categories', label: 'Categories', icon: LayoutGrid },
   { id: 'shop', label: 'Shop', icon: Store },
-  { id: 'chat', label: 'Messages', icon: MessageSquare },
 ]
 
 const quiet =
-  'grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[#ebe0cb] text-ink/60 transition hover:bg-[#e4d7bd] hover:text-ink'
+  'grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[color:var(--surface2)] text-ink/60 transition hover:bg-[color:var(--hover)] hover:text-ink'
 
 // The side container of the next section. It starts exactly where the hero's profile pill is,
 // comes down as its own pill, grows taller, and the four page icons slide in above the account
 // icons. useScrollStory sets its size and the --in0…3 values every frame.
-type Props = { onShop?: (open: boolean) => void }
+type Props = { onView?: (view: View | null) => void }
 
-const StoryDock = forwardRef<HTMLElement, Props>(function StoryDock({ onShop }, ref) {
-  const [active, setActive] = useState('shop')
+const StoryDock = forwardRef<HTMLElement, Props>(function StoryDock({ onView }, ref) {
+  const [active, setActive] = useState('collections')
 
   const press = (id: string) => {
     if (id === 'home') {
-      onShop?.(false)
+      onView?.(null)
       return scrollToStory(0)
     }
     if (id === 'search') {
-      onShop?.(false)
+      onView?.(null)
       // Back up to the hero, then open the search bar there
       return scrollToStory(0, () =>
         window.setTimeout(
@@ -36,7 +38,7 @@ const StoryDock = forwardRef<HTMLElement, Props>(function StoryDock({ onShop }, 
       )
     }
     setActive(id)
-    if (id === 'shop') onShop?.(true)
+    if (views.includes(id)) onView?.(id as View)
   }
 
   const ai = nav.findIndex((n) => n.id === active)
@@ -45,12 +47,12 @@ const StoryDock = forwardRef<HTMLElement, Props>(function StoryDock({ onShop }, 
     <nav
       ref={ref}
       aria-label="Collection"
-      className="invisible absolute z-[61] overflow-hidden bg-[#f5eee0]"
+      className="invisible absolute z-[61] overflow-hidden bg-[color:var(--surface)]"
     >
       <div className="absolute inset-x-0 top-4 flex flex-col items-center gap-3">
         <span
           aria-hidden
-          className="absolute top-0 h-11 w-11 rounded-full bg-[#2f1d10] transition-transform duration-500 ease-[cubic-bezier(0.3,1.2,0.5,1)]"
+          className="absolute top-0 h-11 w-11 rounded-full bg-[color:var(--drop)] transition-transform duration-500 ease-[cubic-bezier(0.3,1.2,0.5,1)]"
           style={{ transform: `translateY(${ai * 56}px)`, opacity: 'var(--in0, 0)' }}
         />
         {nav.map(({ id, label, icon: Icon }, i) => (
@@ -69,14 +71,14 @@ const StoryDock = forwardRef<HTMLElement, Props>(function StoryDock({ onShop }, 
               aria-pressed={active === id}
               onClick={() => press(id)}
               className={`relative grid h-11 w-11 place-items-center rounded-full transition-colors duration-300 ${
-                active === id ? 'text-[#f5eee0]' : 'text-ink/60 hover:bg-[#ebe0cb] hover:text-ink'
+                active === id ? 'text-[color:var(--ondrop)]' : 'text-ink/60 hover:bg-[color:var(--surface2)] hover:text-ink'
               }`}
             >
               <Icon size={18} strokeWidth={active === id ? 2.3 : 1.9} />
             </button>
           </div>
         ))}
-        <span aria-hidden className="mt-1 h-px w-8 bg-ink/15" style={{ opacity: 'var(--in3, 0)' }} />
+        <span aria-hidden className="mt-1 h-px w-8 bg-ink/15" style={{ opacity: 'var(--in4, 0)' }} />
       </div>
 
       <div
