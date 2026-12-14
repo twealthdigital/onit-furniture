@@ -2,7 +2,7 @@ import FlowPage, { type FlowItem } from './FlowPage'
 import { catalog, categories } from '../pieces'
 
 // Looks of the three category cards
-const look: Record<string, string> = { Chairs: 'dining-chair', Lighting: 'floor-lamp', Storage: 'sideboard' }
+const look: Record<string, string> = { Chairs: 'lounge-chair', Lighting: 'floor-lamp', Storage: 'sideboard' }
 const items: FlowItem[] = categories.map((c) => {
   const rep = catalog.find((p) => p.id === look[c])!
   const count = catalog.filter((p) => p.category === c).length

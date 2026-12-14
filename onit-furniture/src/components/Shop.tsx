@@ -16,7 +16,7 @@ function ShopCard({ item, index, open, onAdd }: { item: Product; index: number; 
     >
       <div
         className="relative aspect-[4/5] overflow-hidden rounded-[20px]"
-        style={{ background: 'radial-gradient(closest-side, rgba(255,214,160,0.2), rgba(255,214,160,0) 100%)' }}
+        style={{ background: 'radial-gradient(closest-side, rgba(255,214,160,0.3), rgba(255,214,160,0) 100%)' }}
       >
         <img
           ref={img}

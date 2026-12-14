@@ -131,7 +131,7 @@ export default function Collection({ onAdd }: { onAdd: (piece: Piece) => void })
         className="story-item relative min-h-0 flex-1 xl:col-start-1 xl:row-span-3 xl:row-start-1"
         style={{
           transitionDelay: '0.06s',
-          background: 'radial-gradient(closest-side, rgba(255,214,160,0.22), rgba(255,214,160,0) 100%)',
+          background: 'radial-gradient(closest-side, rgba(255,214,160,0.32), rgba(255,214,160,0) 100%)',
         }}
       >
         <div ref={tilt} className="absolute inset-0 transition-transform ease-out will-change-transform">

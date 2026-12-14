@@ -153,7 +153,7 @@ export default function ProductCard({
         <div className="flex items-start justify-between">
           <div>
             <h2 className="font-bold leading-tight tracking-[-0.01em]" style={{ fontSize: '1.3em' }}>
-              Classic Armchair
+              Walnut Armchair
             </h2>
             <p
               className="flex items-center font-medium text-ink/70"
@@ -171,7 +171,7 @@ export default function ProductCard({
           </div>
           <a
             href="#shop"
-            aria-label="View the Classic Armchair"
+            aria-label="View the Walnut Armchair"
             data-fx="full"
             className="grid shrink-0 place-items-center rounded-full bg-white/45 shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.95),inset_0_-6px_10px_rgba(255,255,255,0.3),0_8px_18px_-8px_rgba(47,29,16,0.6)] ring-1 ring-white/60 transition hover:scale-105 hover:bg-white/75"
             style={{ width: em(52), height: em(52) }}
