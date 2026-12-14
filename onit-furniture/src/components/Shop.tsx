@@ -168,6 +168,22 @@ export default function Shop({
   onCategory: (c: string | null) => void
   onAdd: (p: Product) => void
 }) {
+  // While the shop is fully in, its own list scrolls. The browser then "latches" a wheel / trackpad
+  // gesture onto that list, so scrolling up at the top of the list did not carry on to the page (the
+  // categories) until the gesture stopped. At the top of the list, hand upward scrolling to the page.
+  const section = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const el = section.current
+    if (!el || !live) return
+    const onWheel = (e: WheelEvent) => {
+      if (e.deltaY < 0 && el.scrollTop <= 1 && !e.ctrlKey) {
+        e.preventDefault()
+        window.scrollBy(0, e.deltaY)
+      }
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [live])
   const [opened, setOpened] = useState<{ item: Product; from: Box; to: Box } | null>(null)
   const rectOf = (r: DOMRect): Box => ({ top: r.top, left: r.left, width: r.width, height: r.height })
   // Cards open as their own box. The two small ones open as the "shop" box and their boxes together.
@@ -197,6 +213,7 @@ export default function Shop({
 
   return (
     <section
+      ref={section}
       id="shop-section"
       data-page
       aria-label="Shop"
