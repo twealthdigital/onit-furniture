@@ -1,5 +1,4 @@
-import { useRef, useState, type CSSProperties } from 'react'
-import { Check, Clock, ShieldCheck, TreePine, Truck } from 'lucide-react'
+import { useRef, type CSSProperties } from 'react'
 import AddToBag from './AddToBag'
 import { catalog, categories, type Product } from '../pieces'
 
@@ -13,71 +12,39 @@ function span(i: number, total: number) {
   return total - 1 === i && (total - 3) % 2 === 1 ? 'xl:col-[span_24]' : 'xl:col-[span_12]'
 }
 
-// The hero's liquid-glass container, laid across the big armchair photo: clear tinted body, a soft
-// sheen and a thin bright edge. Different content here: tag, story, fabric swatches and the perks.
-const SWATCHES = [
-  { name: 'Sand', color: '#d9c3a0' },
-  { name: 'Olive', color: '#6d7440' },
-  { name: 'Charcoal', color: '#3a3a3c' },
-  { name: 'Terracotta', color: '#b4623f' },
-]
+// The hero's liquid-glass container, laid over the corner of the big armchair photo so it sits half on
+// the picture and half over the white below it: clear tinted body, soft sheen, thin bright edge.
+// Just a promotional line in bold type, nothing to click.
 function GlassPanel() {
-  const [pick, setPick] = useState(0)
   return (
     <aside
-      aria-label="Walnut Armchair details"
-      className="absolute bottom-[4%] right-[3%] z-10 hidden w-[min(47%,26em)] text-[#2f1d10] xl:block"
-      style={{ fontSize: 'clamp(12px, 0.95cqw, 16px)' }}
+      aria-hidden
+      className="pointer-events-none absolute bottom-[11%] right-[2%] z-10 hidden h-[52%] w-[46%] text-[#2f1d10] xl:block"
+      style={{ fontSize: 'clamp(12px, 1cqw, 17px)' }}
     >
       <div
-        aria-hidden
-        className="absolute inset-0 rounded-[2.6em] bg-[#fff7ea]/30 backdrop-blur-[14px] backdrop-brightness-105 backdrop-saturate-[1.3]"
-      />
-      <div
-        aria-hidden
-        className="absolute inset-0 rounded-[2.6em] ring-1 ring-white/60"
+        className="absolute inset-0 rounded-[3em] bg-[#fff3df]/30 backdrop-blur-[16px] backdrop-brightness-105 backdrop-saturate-[1.3]"
         style={{
-          background: 'linear-gradient(135deg, rgba(255,255,255,0.38), rgba(255,255,255,0.04) 45%, rgba(255,255,255,0.16))',
-          boxShadow: 'inset 0 1.5px 1px rgba(255,255,255,0.9), inset 0 -8px 14px rgba(255,255,255,0.18), 0 16px 34px -16px rgba(30,15,5,0.6)',
+          boxShadow:
+            'inset 0 1.5px 1px rgba(255,255,255,0.95), inset 0 -10px 18px rgba(255,255,255,0.22), 0 0 0 1px rgba(47,29,16,0.1), 0 22px 40px -18px rgba(30,15,5,0.55)',
         }}
       />
-      <div className="relative p-[1.6em]">
-        <span className="inline-flex items-center gap-[0.5em] rounded-full bg-[#2f1d10] px-[0.9em] py-[0.35em] text-[0.72em] font-extrabold uppercase tracking-[0.12em] text-[#f5eee0]">
-          <span className="h-[0.5em] w-[0.5em] rounded-full bg-[#e9b872]" />
-          Bestseller
-        </span>
-        <p className="mt-[0.7em] text-[1.35em] font-extrabold leading-[1.1] tracking-[-0.03em]">Made to be sat in for decades</p>
-        <p className="mt-[0.5em] text-[0.82em] font-bold leading-[1.45] text-[#2f1d10]/75">
-          A curved walnut frame wraps deep, channel-stitched cushions, lifted on slim legs with brass tips.
-        </p>
-
-        <div className="mt-[1em] flex items-center gap-[0.6em]">
-          <span className="text-[0.75em] font-extrabold uppercase tracking-[0.1em] text-[#2f1d10]/70">Fabric</span>
-          {SWATCHES.map((c, i) => (
-            <button
-              key={c.name}
-              type="button"
-              data-fx="none"
-              aria-label={c.name}
-              aria-pressed={pick === i}
-              onClick={() => setPick(i)}
-              className={`grid h-[1.9em] w-[1.9em] place-items-center rounded-full ring-2 transition ${
-                pick === i ? 'scale-110 ring-[#2f1d10]' : 'ring-white/70 hover:scale-105'
-              }`}
-              style={{ background: c.color }}
-            >
-              {pick === i && <Check className="h-[1em] w-[1em] text-white" strokeWidth={3} />}
-            </button>
-          ))}
-          <span className="text-[0.78em] font-extrabold">{SWATCHES[pick].name}</span>
+      <div
+        className="absolute inset-0 rounded-[3em]"
+        style={{ background: 'linear-gradient(135deg, rgba(255,255,255,0.45), rgba(255,255,255,0.05) 45%, rgba(255,255,255,0.2))' }}
+      />
+      <div className="relative flex h-full flex-col justify-between p-[2em]">
+        <p className="text-[0.8em] font-extrabold uppercase tracking-[0.22em] text-[#2f1d10]/70">The Aria Experience</p>
+        <div>
+          <p className="text-[3.3em] font-extrabold leading-[0.92] tracking-[-0.06em]">
+            Sit in
+            <br />
+            the glow.
+          </p>
+          <p className="mt-[0.9em] max-w-[22em] text-[0.95em] font-bold leading-[1.4] text-[#2f1d10]/75">
+            Hand-finished walnut, deep channel-stitched comfort and warm evenings that never feel rushed.
+          </p>
         </div>
-
-        <ul className="mt-[1em] flex flex-wrap gap-x-[1.2em] gap-y-[0.4em] text-[0.74em] font-extrabold text-[#2f1d10]/85">
-          <li className="flex items-center gap-[0.4em]"><TreePine className="h-[1.2em] w-[1.2em]" />Solid walnut</li>
-          <li className="flex items-center gap-[0.4em]"><Truck className="h-[1.2em] w-[1.2em]" />Free delivery</li>
-          <li className="flex items-center gap-[0.4em]"><Clock className="h-[1.2em] w-[1.2em]" />Ships in 3–5 days</li>
-          <li className="flex items-center gap-[0.4em]"><ShieldCheck className="h-[1.2em] w-[1.2em]" />5-year frame warranty</li>
-        </ul>
       </div>
     </aside>
   )
@@ -114,8 +81,8 @@ function ShopCard({
             item.id === 'aria' ? 'object-cover' : 'object-contain p-4'
           }`}
         />
-        {big && <GlassPanel />}
       </div>
+      {big && <GlassPanel />}
       <div className="flex items-end justify-between gap-3 px-2 pb-1 pt-3">
         <div className="min-w-0">
           <h3
