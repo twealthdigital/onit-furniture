@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import AddToBag from './AddToBag'
 import { catalog, categories, type Product } from '../pieces'
 
@@ -15,12 +15,18 @@ function span(i: number, total: number) {
 // The hero's liquid-glass container, laid over the corner of the big armchair photo so it sits half on
 // the picture and half over the white below it: clear tinted body, soft sheen, thin bright edge.
 // Just a promotional line in bold type, nothing to click.
-function GlassPanel() {
+function GlassPanel({ shown }: { shown: boolean }) {
   return (
     <aside
       aria-hidden
       className="pointer-events-none absolute bottom-[14%] right-[10%] z-10 hidden h-[40%] w-[34%] text-[#2f1d10] xl:block"
-      style={{ fontSize: 'clamp(12px, 1cqw, 17px)' }}
+      // Rises into the card from below every time the shop page is reached (movement only: fading it
+      // would switch off the glass blur)
+      style={{
+        fontSize: 'clamp(12px, 1cqw, 17px)',
+        transform: shown ? 'translateY(0)' : 'translateY(160%)',
+        transition: shown ? 'transform 1.1s cubic-bezier(0.22,1,0.36,1) 0.1s' : 'none',
+      }}
     >
       <div
         className="absolute inset-0 rounded-[3em] bg-[#fff3df]/30 backdrop-blur-[16px] backdrop-brightness-105 backdrop-saturate-[1.3]"
@@ -51,11 +57,13 @@ function ShopCard({
   item,
   index,
   total,
+  rise,
   onAdd,
 }: {
   item: Product
   index: number
   total: number
+  rise: boolean
   onAdd: (p: Product) => void
 }) {
   const img = useRef<HTMLImageElement>(null)
@@ -79,7 +87,7 @@ function ShopCard({
           }`}
         />
       </div>
-      {big && <GlassPanel />}
+      {big && <GlassPanel shown={rise} />}
       <div className="flex items-end justify-between gap-3 px-2 pb-1 pt-3">
         <div className="min-w-0">
           <h3
@@ -124,6 +132,13 @@ export default function Shop({
 }) {
   const items = category ? catalog.filter((p) => p.category === category) : catalog
 
+  // The glass card rises once the page is fully in, and is put away again when the page is left
+  const [rise, setRise] = useState(false)
+  useEffect(() => {
+    if (live) setRise(true)
+    else if (!open) setRise(false)
+  }, [live, open])
+
   return (
     <section
       id="shop-section"
@@ -159,7 +174,7 @@ export default function Shop({
         </div>
 
         {items.map((item, i) => (
-          <ShopCard key={item.id} item={item} index={i} total={items.length} onAdd={onAdd} />
+          <ShopCard key={item.id} item={item} index={i} total={items.length} rise={rise} onAdd={onAdd} />
         ))}
       </div>
     </section>
