@@ -19,7 +19,7 @@ function GlassPanel() {
   return (
     <aside
       aria-hidden
-      className="pointer-events-none absolute bottom-[14%] right-[2%] z-10 hidden h-[40%] w-[34%] text-[#2f1d10] xl:block"
+      className="pointer-events-none absolute bottom-[14%] right-[10%] z-10 hidden h-[40%] w-[34%] text-[#2f1d10] xl:block"
       style={{ fontSize: 'clamp(12px, 1cqw, 17px)' }}
     >
       <div
