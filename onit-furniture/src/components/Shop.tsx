@@ -104,29 +104,34 @@ function ShopCard({
             ))}
           </div>
         )}
-        <div className={`flex items-end justify-between gap-3 px-2 pb-1 pt-3 ${row ? 'sm:pt-5' : ''}`}>
-          <div className="min-w-0">
+        <div className={`flex gap-3 px-2 pb-1 pt-3 ${row ? 'flex-col sm:pt-5' : 'items-end justify-between'}`}>
+          <div className={`min-w-0 ${row ? 'flex flex-col gap-1' : ''}`}>
             <h3
               className={`font-extrabold leading-tight tracking-[-0.03em] ${
                 big
                   ? 'text-[clamp(1.3rem,2.1cqw,2.4rem)]'
                   : row
-                    ? 'text-[clamp(1.8rem,3.2cqw,3.6rem)]'
+                    ? 'text-[clamp(1.6rem,2.6cqw,3rem)] sm:whitespace-nowrap'
                     : 'text-[clamp(1rem,1.25cqw,1.5rem)]'
               }`}
             >
               {item.title}
             </h3>
             {big && <p className="mt-0.5 truncate text-[clamp(11px,0.9cqw,15px)] font-bold text-[#2f1d10]/55">{item.blurb}</p>}
-            <p
-              className={`mt-1 font-extrabold tracking-[-0.03em] ${
-                big ? 'text-[clamp(1.3rem,1.9cqw,2.3rem)]' : row ? 'text-[clamp(1.4rem,2.2cqw,2.6rem)]' : 'text-[clamp(1rem,1.2cqw,1.5rem)]'
-              }`}
-            >
-              {naira(item.price)}
-            </p>
+            {!row && (
+              <p className={`mt-1 font-extrabold tracking-[-0.03em] ${big ? 'text-[clamp(1.3rem,1.9cqw,2.3rem)]' : 'text-[clamp(1rem,1.2cqw,1.5rem)]'}`}>
+                {naira(item.price)}
+              </p>
+            )}
           </div>
-          <AddToBag imgRef={img} tone="dark" compact={!row} withText={row} label={`Add ${item.title} to bag`} onAdd={() => onAdd(item)} />
+          {row ? (
+            <div className="flex items-center justify-between gap-3">
+              <p className="font-extrabold tracking-[-0.03em] text-[clamp(1.4rem,2.2cqw,2.6rem)]">{naira(item.price)}</p>
+              <AddToBag imgRef={img} tone="dark" withText label={`Add ${item.title} to bag`} onAdd={() => onAdd(item)} />
+            </div>
+          ) : (
+            <AddToBag imgRef={img} tone="dark" compact label={`Add ${item.title} to bag`} onAdd={() => onAdd(item)} />
+          )}
         </div>
       </div>
     </article>
