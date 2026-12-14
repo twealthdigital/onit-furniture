@@ -69,6 +69,8 @@ const StoryDock = forwardRef<HTMLElement, Props>(function StoryDock({ active, on
       // Stretches like liquid while the page moves from one section to the next
       style={{
         transform: 'scale(calc(1 - var(--dst, 0) * 0.08), calc(1 + var(--dst, 0) * 0.1))',
+        // hands over to the side rail's own account pill on the categories / shop pages
+        opacity: 'calc(1 - var(--sep, 0))',
         transformOrigin: '50% 100%',
       }}
       onMouseLeave={() => setHover(null)}

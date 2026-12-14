@@ -140,7 +140,7 @@ html[data-intro-hold] main * {
 /* Scroll story: things that have faded away stop catching clicks */
 .story-hero-gone .story-hero,
 .story-prod-gone .story-prod,
-.story-rail-gone [data-rail-box] {
+.story-rail-gone:not(.story-railin) [data-rail-box] {
   visibility: hidden;
   pointer-events: none;
 }
@@ -181,8 +181,43 @@ html[data-intro-hold] {
 }
 
 /* Once scrolling starts, the travelling dock stands in for the hero's profile pill */
-.story-dock-on [data-rail-pill] {
+.story-dock-on:not(.story-pillin) [data-rail-pill] {
   visibility: hidden;
+}
+.story-dock-on [data-rail-pill] {
+  opacity: var(--sep, 0);
+}
+/* The rail's own icons + account pill take over from the dock on the categories / shop pages */
+.story-sep nav[aria-label='Sections'] {
+  visibility: hidden !important;
+  pointer-events: none;
+}
+
+/* Where the next section starts, as a shape on the frame (left, width, bottom, height, top / bottom radius):
+   1 = the dock pill (categories), 2 = the account pill of the side rail (shop, wide screens) */
+main {
+  --g1-l: 14px;
+  --g1-w: 76px;
+  --g1-b: 14px;
+  --g1-h: 487px;
+  --g1-rt: 38px;
+  --g1-rb: 38px;
+  --g2-l: 14px;
+  --g2-w: 76px;
+  --g2-b: 14px;
+  --g2-h: 487px;
+  --g2-rt: 38px;
+  --g2-rb: 38px;
+}
+@media (min-width: 1280px) {
+  main {
+    --g2-l: 0px;
+    --g2-w: 100px;
+    --g2-b: 0px;
+    --g2-h: 214px;
+    --g2-rt: 52px;
+    --g2-rb: 0px;
+  }
 }
 
 /* Lighter scrolling: the headline's blur is off while the page is moving, and once the next section

@@ -82,15 +82,38 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
         main.style.setProperty(`--u${k}`, ease(seg(t, 0, 0.6)).toFixed(4))
         main.style.setProperty(`--s${k}`, ease(seg(t, 0.5, 1)).toFixed(4))
       }
-      // the side icons slide out while the sheet stretches and come back in one by one on the new page
+      // Wide screens: the hero's own side rail (separate round icons + account pill) comes back on the
+      // categories and shop pages. The dock pill hands over to it once the sheet has reached the top.
+      const wide = window.matchMedia('(min-width: 1280px)').matches
+      let sep = 0 // dock pill -> account pill of the rail
+      let rsep = 0 // the round icons of the rail slid back in
+      if (wide) {
+        if (cur < 1) {
+          sep = ease(seg(cur, 0.5, 0.62))
+          rsep = cur < 0.5 ? 0 : ease(seg(cur, 0.5, 0.7))
+        } else {
+          const t = cur - 1
+          sep = 1
+          rsep = t < 0.3 ? 1 - ease(seg(t, 0, 0.3)) : t < 0.5 ? 0 : ease(seg(t, 0.5, 0.7))
+        }
+      }
+      main.style.setProperty('--sep', sep.toFixed(3))
+      main.style.setProperty('--rsep', rsep.toFixed(3))
+      main.style.setProperty('--rst', (0.4 * Math.sin(Math.PI * rsep)).toFixed(3))
+      main.classList.toggle('story-railin', rsep > 0.01)
+      main.classList.toggle('story-pillin', sep > 0.001)
+      main.classList.toggle('story-sep', sep > 0.5)
+      // the dock's own icons slide out while the sheet stretches (on narrow screens they come back one by one)
       for (let i = 0; i < 5; i++) {
         let v = 1
-        for (const k of [1, 2]) {
-          const t = cur - (k - 1)
-          if (t <= 0 || t >= 1) continue
-          const a = 0.5 + i * 0.07
-          v = Math.min(v, t < 0.3 ? 1 - ease(seg(t, 0, 0.3)) : ease(seg(t, a, a + 0.2)))
-        }
+        if (wide) v = 1 - ease(seg(cur, 0, 0.3))
+        else
+          for (const k of [1, 2]) {
+            const t = cur - (k - 1)
+            if (t <= 0 || t >= 1) continue
+            const a = 0.5 + i * 0.07
+            v = Math.min(v, t < 0.3 ? 1 - ease(seg(t, 0, 0.3)) : ease(seg(t, a, a + 0.2)))
+          }
         main.style.setProperty(`--dk${i}`, v.toFixed(3))
       }
       // the side panel stretches while a section grows over the last one (0 -> 1 -> 0 per section)
@@ -261,13 +284,13 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
         <Collection onAdd={addPiece} />
         <CategoriesPage
           open={view === 'categories'}
-          sheet={sheetStyle('--u1', '--s1', on1, '--u2')}
+          sheet={sheetStyle('--u1', '--s1', on1, 1, '#f2f2f2', '--u2')}
           onAdd={addProduct}
         />
         <Shop
           open={view === 'shop'}
           live={shopLive}
-          sheet={sheetStyle('--u2', '--s2', on2)}
+          sheet={sheetStyle('--u2', '--s2', on2, 2, '#f5eee0')}
           category={shopCat}
           onCategory={setShopCat}
           onAdd={addProduct}

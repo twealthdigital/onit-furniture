@@ -217,7 +217,8 @@ export default function SideRail({
         // Scroll story: the icons slide away to the left, stretching a little like liquid
         style={{
           gap: GAP,
-          transform: 'translateX(calc(var(--rail, 0) * -170px)) scaleX(var(--railS, 1))',
+          transform:
+            'translateX(calc(var(--rail, 0) * (1 - var(--rsep, 0)) * -170px)) scaleX(calc(var(--railS, 1) + var(--rst, 0)))',
           transformOrigin: '100% 50%',
         }}
         onMouseLeave={() => setHover(null)}
@@ -372,7 +373,7 @@ export default function SideRail({
           viewBox="0 0 196 82"
           className="pointer-events-none -mt-px block h-[82px] w-[196px]"
           // Sinks into the ground as the icons lift off into their own pill (no see-through fade)
-          style={{ transform: 'translateY(calc((1 - var(--sweep, 1)) * 90px))' }}
+          style={{ transform: 'translateY(calc((1 - var(--sweep, 1)) * (1 - var(--sep, 0)) * 90px))' }}
         >
           <path d="M0 0H104A92 78 0 0 0 196 78V82H0Z" style={{ fill: `var(--cream, ${CREAM})` }} />
         </svg>
