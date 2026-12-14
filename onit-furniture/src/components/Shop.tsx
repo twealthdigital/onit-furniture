@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import AddToBag from './AddToBag'
 import ProductDialog, { type Box } from './ProductDialog'
-import { catalog, categories, type Product } from '../pieces'
+import { catalog, categories, extraItems, type Product } from '../pieces'
 
 const naira = (n: number) => `₦${n.toLocaleString('en-NG')}`
 
@@ -67,7 +67,7 @@ function ShopCard({
   total: number
   rise: boolean
   onAdd: (p: Product) => void
-  onOpen: (p: Product, card: HTMLElement, small: boolean) => void
+  onOpen: (p: Product, from: HTMLElement, card: HTMLElement, small: boolean) => void
 }) {
   const img = useRef<HTMLImageElement>(null)
   const big = index === 0
@@ -76,7 +76,12 @@ function ShopCard({
   const row = index >= 3
   const photo = item.photo ?? item.image
   const small = index === 1 || index === 2
-  const open = (e: { currentTarget: HTMLElement }) => onOpen(item, e.currentTarget.closest('article') as HTMLElement, small)
+  const open = (e: { currentTarget: HTMLElement }) => {
+    const card = e.currentTarget.closest('article') as HTMLElement
+    onOpen(item, card, card, small)
+  }
+  const openExtra = (extra: Product) => (e: { currentTarget: HTMLElement }) =>
+    onOpen(extra, e.currentTarget, e.currentTarget.closest('article') as HTMLElement, false)
   return (
     <article
       data-small={small ? '' : undefined}
@@ -102,11 +107,11 @@ function ShopCard({
       </div>
       {big && <GlassPanel shown={rise} />}
       <div className={row ? 'flex min-w-0 flex-col sm:flex-1 sm:pl-3' : ''}>
-        {row && item.extras && (
+        {row && extraItems[item.id] && (
           <div className="mt-3 grid grid-cols-2 gap-3 sm:mt-0 sm:flex-1">
-            {item.extras.map((src, k) => (
-              <div key={k} onClick={open} className="relative cursor-zoom-in aspect-[3/4] overflow-hidden rounded-[22px] bg-[#f2efe9] sm:aspect-auto sm:min-h-[150px]">
-                <img src={src} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            {extraItems[item.id].map((x) => (
+              <div key={x.id} onClick={openExtra(x)} aria-label={`View ${x.title}`} className="relative cursor-zoom-in aspect-[3/4] overflow-hidden rounded-[22px] bg-[#f2efe9] sm:aspect-auto sm:min-h-[150px]">
+                <img src={x.image} alt={x.title} draggable={false} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
               </div>
             ))}
           </div>
@@ -166,9 +171,9 @@ export default function Shop({
   const [opened, setOpened] = useState<{ item: Product; from: Box; to: Box } | null>(null)
   const rectOf = (r: DOMRect): Box => ({ top: r.top, left: r.left, width: r.width, height: r.height })
   // Cards open as their own box. The two small ones open as the "shop" box and their boxes together.
-  const openCard = (item: Product, card: HTMLElement, small: boolean) => {
-    const from = rectOf(card.getBoundingClientRect())
-    let to = from
+  const openCard = (item: Product, fromEl: HTMLElement, card: HTMLElement, small: boolean) => {
+    const from = rectOf(fromEl.getBoundingClientRect())
+    let to = rectOf(card.getBoundingClientRect())
     const vw = window.innerWidth
     if (vw < 1280) {
       to = { top: 16, left: 12, width: vw - 24, height: window.innerHeight - 32 }

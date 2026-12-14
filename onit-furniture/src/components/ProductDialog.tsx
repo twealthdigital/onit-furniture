@@ -66,7 +66,7 @@ export default function ProductDialog({
             src={photo}
             alt={item.title}
             draggable={false}
-            className={`absolute inset-0 h-full w-full ${item.id === 'aria' || item.extras ? 'object-cover' : 'object-contain'}`}
+            className={`absolute inset-0 h-full w-full ${item.id === 'aria' || item.cover ? 'object-cover' : 'object-contain'}`}
           />
         </div>
 
