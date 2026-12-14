@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import AddToBag from './AddToBag'
+import ProductDialog, { type Box } from './ProductDialog'
 import { catalog, categories, type Product } from '../pieces'
 
 const naira = (n: number) => `₦${n.toLocaleString('en-NG')}`
@@ -59,12 +60,14 @@ function ShopCard({
   total,
   rise,
   onAdd,
+  onOpen,
 }: {
   item: Product
   index: number
   total: number
   rise: boolean
   onAdd: (p: Product) => void
+  onOpen: (p: Product, card: HTMLElement, small: boolean) => void
 }) {
   const img = useRef<HTMLImageElement>(null)
   const big = index === 0
@@ -72,13 +75,17 @@ function ShopCard({
   // properly proportioned photo instead of a sliver
   const row = index >= 3
   const photo = item.photo ?? item.image
+  const small = index === 1 || index === 2
+  const open = (e: { currentTarget: HTMLElement }) => onOpen(item, e.currentTarget.closest('article') as HTMLElement, small)
   return (
     <article
+      data-small={small ? '' : undefined}
       className={`sec-item group relative flex min-h-[220px] min-w-0 ${row ? 'flex-col sm:flex-row' : 'flex-col'} overflow-hidden rounded-[34px] bg-white p-3 text-[#2f1d10] shadow-[0_14px_40px_-22px_rgba(0,0,0,0.7)] max-xl:col-span-1 ${span(index, total)}`}
       style={{ ['--d' as string]: 0.06 + Math.min(index, row ? 2 : 8) * 0.05 }}
     >
       <div
-        className={`relative overflow-hidden rounded-[26px] ${
+        onClick={open}
+        className={`relative cursor-zoom-in overflow-hidden rounded-[26px] ${
           row ? 'h-[clamp(320px,52vh,560px)] w-full sm:w-[46%] sm:shrink-0' : 'min-h-[160px] flex-1'
         }`}
         style={{ background: item.photoBg ?? '#f2efe9' }}
@@ -98,7 +105,7 @@ function ShopCard({
         {row && item.extras && (
           <div className="mt-3 grid grid-cols-2 gap-3 sm:mt-0 sm:flex-1">
             {item.extras.map((src, k) => (
-              <div key={k} className="relative aspect-[3/4] overflow-hidden rounded-[22px] bg-[#f2efe9] sm:aspect-auto sm:min-h-[150px]">
+              <div key={k} onClick={open} className="relative cursor-zoom-in aspect-[3/4] overflow-hidden rounded-[22px] bg-[#f2efe9] sm:aspect-auto sm:min-h-[150px]">
                 <img src={src} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
               </div>
             ))}
@@ -156,6 +163,24 @@ export default function Shop({
   onCategory: (c: string | null) => void
   onAdd: (p: Product) => void
 }) {
+  const [opened, setOpened] = useState<{ item: Product; from: Box; to: Box } | null>(null)
+  const rectOf = (r: DOMRect): Box => ({ top: r.top, left: r.left, width: r.width, height: r.height })
+  // Cards open as their own box. The two small ones open as the "shop" box and their boxes together.
+  const openCard = (item: Product, card: HTMLElement, small: boolean) => {
+    const from = rectOf(card.getBoundingClientRect())
+    let to = from
+    const vw = window.innerWidth
+    if (vw < 1280) {
+      to = { top: 16, left: 12, width: vw - 24, height: window.innerHeight - 32 }
+    } else if (small) {
+      const els = [document.querySelector<HTMLElement>('[data-shop-title]'), ...document.querySelectorAll<HTMLElement>('[data-small]')]
+      const rs = els.filter((e): e is HTMLElement => !!e).map((e) => e.getBoundingClientRect())
+      const top = Math.min(...rs.map((r) => r.top))
+      const left = Math.min(...rs.map((r) => r.left))
+      to = { top, left, width: Math.max(...rs.map((r) => r.right)) - left, height: Math.max(...rs.map((r) => r.bottom)) - top }
+    }
+    setOpened({ item, from, to })
+  }
   const items = category ? catalog.filter((p) => p.category === category) : catalog
 
   // The glass card rises once the page is fully in, and is put away again when the page is left
@@ -179,6 +204,7 @@ export default function Shop({
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(24,minmax(0,1fr))] xl:auto-rows-[minmax(clamp(220px,24vh,270px),auto)] xl:gap-4">
         {/* The title container: big bold "shop" with the categories as bold pills */}
         <div
+          data-shop-title
           className="sec-item flex min-w-0 flex-col justify-between rounded-[34px] bg-[#ececec] p-[clamp(1rem,1.4cqw,1.75rem)] max-xl:min-h-[200px] sm:col-span-2 xl:col-[span_10]"
         >
           <h2 className="text-[clamp(2.8rem,min(8cqw,13vh),8rem)] font-extrabold leading-[0.9] tracking-[-0.06em]">shop</h2>
@@ -200,9 +226,10 @@ export default function Shop({
         </div>
 
         {items.map((item, i) => (
-          <ShopCard key={item.id} item={item} index={i} total={items.length} rise={rise} onAdd={onAdd} />
+          <ShopCard key={item.id} item={item} index={i} total={items.length} rise={rise} onAdd={onAdd} onOpen={openCard} />
         ))}
       </div>
+      {opened && <ProductDialog item={opened.item} from={opened.from} to={opened.to} onClose={() => setOpened(null)} onAdd={onAdd} />}
     </section>
   )
 }
