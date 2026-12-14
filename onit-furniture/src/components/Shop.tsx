@@ -156,7 +156,7 @@ export default function Shop({
         live ? 'overflow-y-auto' : 'overflow-hidden'
       }`}
     >
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(24,minmax(0,1fr))] xl:auto-rows-[minmax(clamp(300px,36vh,400px),auto)] xl:gap-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(24,minmax(0,1fr))] xl:auto-rows-[minmax(clamp(220px,24vh,270px),auto)] xl:gap-4">
         {/* The title container: big bold "shop" with the categories as bold pills */}
         <div
           className="sec-item flex min-w-0 flex-col justify-between rounded-[34px] bg-[#ececec] p-[clamp(1rem,1.4cqw,1.75rem)] max-xl:min-h-[200px] sm:col-span-2 xl:col-[span_10]"
