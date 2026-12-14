@@ -188,10 +188,6 @@ html[data-intro-hold] {
   visibility: hidden;
 }
 
-/* The profile / bell / settings copies in the dock are gone once it has grown into the nav */
-.story-acct-gone [data-dock-account] {
-  visibility: hidden;
-}
 
 /* Frame colours. They are registered so that changing them fades instead of snapping:
    the cream frame, header pills, side rail and logo turn brown while a page of the shop is open */
@@ -238,6 +234,12 @@ main.theme-brown {
   --ondrop: #2a1a10;
   --hover: #4d3220;
   --ink: 245 238 224;
+}
+/* Shop: the page is cream, the frame, header notch and rails turn a deeper cream so their outline shows */
+main.theme-sand {
+  --surface: #e4d5b6;
+  --surface2: #d6c49f;
+  --hover: #efe3c8;
 }
 /* Pages that sit on the frame keep their own dark-brown text */
 [data-page] {

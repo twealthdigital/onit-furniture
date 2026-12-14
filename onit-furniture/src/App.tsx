@@ -185,7 +185,7 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
     // show keeps playing inside the rounded cream frame while you scroll.
     <div ref={wrapRef} style={{ height: `calc(max(100svh, 620px) + 240vh + ${EXTRA * 100}vh)` }}>
     {/* The cream padding is the thin frame line around the whole screen */}
-    <main ref={mainRef} className={`sticky top-0 flex h-svh min-h-[620px] w-full overflow-hidden bg-[color:var(--surface)] p-[4px] ${view === 'categories' ? 'theme-brown' : ''}`}>
+    <main ref={mainRef} className={`sticky top-0 flex h-svh min-h-[620px] w-full overflow-hidden bg-[color:var(--surface)] p-[4px] ${view === 'categories' ? 'theme-brown' : view === 'shop' ? 'theme-sand' : ''}`}>
       <div ref={frameRef} className="relative h-full min-w-0 flex-1 overflow-hidden rounded-[28px] [container-type:inline-size] sm:rounded-[40px] lg:rounded-[56px]">
         <div data-hero-layer className="absolute inset-0">
           <img

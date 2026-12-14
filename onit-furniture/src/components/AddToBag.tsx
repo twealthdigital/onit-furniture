@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { Check, ShoppingBag } from 'lucide-react'
+import { Check, Plus, ShoppingBag } from 'lucide-react'
 import { flyToCart } from '../flyToCart'
 
 type Status = 'idle' | 'loading' | 'flying' | 'added'
@@ -12,12 +12,15 @@ export default function AddToBag({
   label,
   size = 'sm',
   tone = 'cream',
+  compact = false,
 }: {
   imgRef: RefObject<HTMLImageElement>
   onAdd: () => void
   label: string
   size?: 'sm' | 'lg'
   tone?: 'cream' | 'dark'
+  // Just a round "+" (a tick once added), for tight cards
+  compact?: boolean
 }) {
   const [status, setStatus] = useState<Status>('idle')
   const alive = useRef(true)
@@ -43,7 +46,7 @@ export default function AddToBag({
   }
   const busy = status === 'loading' || status === 'flying'
   const h = size === 'lg' ? 'h-12' : 'h-10'
-  const w = size === 'lg' ? 'w-[152px]' : 'w-[112px]'
+  const w = compact ? 'w-10' : size === 'lg' ? 'w-[152px]' : 'w-[112px]'
   const circle = size === 'lg' ? 'w-12' : 'w-10'
   const text = tone === 'dark' ? 'bg-[#2f1d10] text-[#f5eee0] hover:bg-[#44291a]' : 'bg-[#f5eee0] text-[#2f1d10] hover:bg-white'
 
@@ -71,7 +74,7 @@ export default function AddToBag({
         ) : (
           <>
             {status === 'added' && <Check size={14} strokeWidth={2.6} />}
-            {status === 'added' ? 'Added' : 'Add to bag'}
+            {compact ? status !== 'added' && <Plus size={18} strokeWidth={2.6} /> : status === 'added' ? 'Added' : 'Add to bag'}
           </>
         )}
       </button>

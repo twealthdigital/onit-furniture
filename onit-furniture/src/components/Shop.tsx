@@ -31,7 +31,7 @@ function ShopCard({ item, index, open, onAdd }: { item: Product; index: number; 
       <p className="mt-0.5 text-[12px] font-medium text-[#2f1d10]/55">{item.blurb}</p>
       <div className="mt-3 flex items-center justify-between gap-2">
         <span className="text-[clamp(1rem,1.25cqw,1.3rem)] font-extrabold tracking-[-0.02em]">{naira(item.price)}</span>
-        <AddToBag imgRef={img} tone="dark" label={`Add ${item.title} to bag`} onAdd={() => onAdd(item)} />
+        <AddToBag imgRef={img} tone="dark" compact label={`Add ${item.title} to bag`} onAdd={() => onAdd(item)} />
       </div>
     </article>
   )

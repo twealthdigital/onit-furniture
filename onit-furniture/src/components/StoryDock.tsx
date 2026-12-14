@@ -1,4 +1,4 @@
-import { forwardRef, type CSSProperties } from 'react'
+import { forwardRef, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Bell, House, LayoutGrid, Search, Settings, Sofa, Store, User } from 'lucide-react'
 import { scrollToStory } from '../scrollStory'
 import type { View } from '../views'
@@ -10,6 +10,9 @@ const nav = [
   { id: 'categories', label: 'Categories', icon: LayoutGrid },
   { id: 'shop', label: 'Shop', icon: Store },
 ]
+
+const quiet =
+  'grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[color:var(--surface2)] text-ink/60 transition hover:bg-[color:var(--hover)] hover:text-ink'
 
 // The side container of the sections. It starts exactly where the hero's profile pill is, comes
 // down as its own pill, grows taller, and the five page icons slide in (home, search, collections,
@@ -34,6 +37,21 @@ const StoryDock = forwardRef<HTMLElement, Props>(function StoryDock({ active, on
 
   const ai = nav.findIndex((n) => n.id === active)
 
+  // Liquid drop: when the active icon changes, the edge that leads the way moves first and the
+  // trailing edge follows a beat later, so the drop stretches between icons and squeezes back
+  const prev = useRef(ai)
+  const [travel, setTravel] = useState<'up' | 'down' | null>(null)
+  useEffect(() => {
+    if (prev.current === ai) return
+    setTravel(ai > prev.current ? 'down' : 'up')
+    prev.current = ai
+    const t = window.setTimeout(() => setTravel(null), 600)
+    return () => window.clearTimeout(t)
+  }, [ai])
+  const lead = '230ms cubic-bezier(0.3,1.15,0.5,1)'
+  const trail = '330ms cubic-bezier(0.3,1.15,0.5,1) 60ms'
+  const norm = '300ms cubic-bezier(0.3,1.2,0.5,1)'
+
   return (
     <nav
       ref={ref}
@@ -43,8 +61,16 @@ const StoryDock = forwardRef<HTMLElement, Props>(function StoryDock({ active, on
       <div className="absolute inset-x-0 top-4 flex flex-col items-center gap-3">
         <span
           aria-hidden
-          className="absolute top-0 h-11 w-11 rounded-full bg-[color:var(--drop)] transition-transform duration-500 ease-[cubic-bezier(0.3,1.2,0.5,1)]"
-          style={{ transform: `translateY(${ai * 56}px)`, opacity: 'var(--in0, 0)' }}
+          className="absolute left-1/2 -ml-[22px] w-11 rounded-full bg-[color:var(--drop)]"
+          style={{
+            top: ai * 56,
+            bottom: (nav.length - 1 - ai) * 56,
+            opacity: 'var(--in0, 0)',
+            transform: `scaleX(${travel ? 0.88 : 1})`,
+            transition: `top ${travel === 'down' ? trail : travel === 'up' ? lead : norm}, bottom ${
+              travel === 'down' ? lead : travel === 'up' ? trail : norm
+            }, transform 200ms ease`,
+          }}
         />
         {nav.map(({ id, label, icon: Icon }, i) => (
           <div
@@ -71,22 +97,27 @@ const StoryDock = forwardRef<HTMLElement, Props>(function StoryDock({ active, on
         ))}
       </div>
 
-      {/* Only while the dock is still the hero's profile pill; they leave as it grows into the nav */}
+      <span aria-hidden className="absolute left-1/2 h-px w-8 -translate-x-1/2 bg-ink/15" style={{ top: 16 + 268 + 8, opacity: 'var(--in4, 0)' }} />
+
+      {/* Profile, notifications and settings stay on every page */}
       <div
         data-dock-account
-        aria-hidden
         className="absolute inset-x-0 flex flex-col items-center gap-2.5"
-        style={{ bottom: 'var(--pad, 8px)', transform: 'translateX(var(--nudge, 2px))', opacity: 'var(--acct, 1)' }}
+        style={{ bottom: 'var(--pad, 8px)', transform: 'translateX(var(--nudge, 2px))' }}
       >
-        <span className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#a2693c] to-[#5b3720] text-[#f5eee0] ring-[3px] ring-white">
+        <button
+          type="button"
+          aria-label="Profile"
+          className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#a2693c] to-[#5b3720] text-[#f5eee0] ring-[3px] ring-white transition hover:brightness-110"
+        >
           <User size={20} strokeWidth={2} />
-        </span>
-        <span className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[color:var(--surface2)] text-ink/60">
+        </button>
+        <button type="button" aria-label="Notifications" className={quiet}>
           <Bell size={18} strokeWidth={1.9} />
-        </span>
-        <span className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[color:var(--surface2)] text-ink/60">
+        </button>
+        <button type="button" aria-label="Settings" className={quiet}>
           <Settings size={18} strokeWidth={1.9} />
-        </span>
+        </button>
       </div>
     </nav>
   )
