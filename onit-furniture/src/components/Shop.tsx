@@ -19,7 +19,7 @@ function GlassPanel() {
   return (
     <aside
       aria-hidden
-      className="pointer-events-none absolute bottom-[14%] right-[2%] z-10 hidden h-[46%] w-[44%] text-[#2f1d10] xl:block"
+      className="pointer-events-none absolute bottom-[14%] right-[2%] z-10 hidden h-[40%] w-[34%] text-[#2f1d10] xl:block"
       style={{ fontSize: 'clamp(12px, 1cqw, 17px)' }}
     >
       <div
@@ -40,9 +40,6 @@ function GlassPanel() {
             Sit in
             <br />
             the glow.
-          </p>
-          <p className="mt-[0.6em] max-w-[24em] text-[0.9em] font-bold leading-[1.4] text-[#2f1d10]/75">
-            Hand-finished walnut and deep channel-stitched comfort.
           </p>
         </div>
       </div>
