@@ -92,9 +92,10 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
           sep = ease(seg(cur, 0.5, 0.62))
           rsep = cur < 0.5 ? 0 : ease(seg(cur, 0.5, 0.7))
         } else {
+          // the shop uses the collection's single side panel again: the rail slides out, the dock is back at once
           const t = cur - 1
-          sep = 1
-          rsep = t < 0.3 ? 1 - ease(seg(t, 0, 0.3)) : t < 0.5 ? 0 : ease(seg(t, 0.5, 0.7))
+          sep = 1 - ease(seg(t, 0, 0.08))
+          rsep = 1 - ease(seg(t, 0, 0.3))
         }
       }
       main.style.setProperty('--sep', sep.toFixed(3))
@@ -106,7 +107,7 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
       // the dock's own icons slide out while the sheet stretches (on narrow screens they come back one by one)
       for (let i = 0; i < 5; i++) {
         let v = 1
-        if (wide) v = 1 - ease(seg(cur, 0, 0.3))
+        if (wide) v = cur < 1 ? 1 - ease(seg(cur, 0, 0.3)) : ease(seg(cur - 1, 0.5 + i * 0.07, 0.7 + i * 0.07))
         else
           for (const k of [1, 2]) {
             const t = cur - (k - 1)

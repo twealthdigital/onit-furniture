@@ -4,16 +4,35 @@ import { catalog, categories, type Product } from '../pieces'
 
 const naira = (n: number) => `₦${n.toLocaleString('en-NG')}`
 
-function ShopCard({ item, index, onAdd }: { item: Product; index: number; onAdd: (p: Product) => void }) {
+// Big bento containers (like the reference): the first piece is the large one, the next two sit under
+// the title container, the rest come in pairs
+function span(i: number, total: number) {
+  if (i === 0) return 'xl:col-[span_14] xl:row-span-2'
+  if (i <= 2) return 'xl:col-[span_5]'
+  return total - 1 === i && (total - 3) % 2 === 1 ? 'xl:col-[span_24]' : 'xl:col-[span_12]'
+}
+
+function ShopCard({
+  item,
+  index,
+  total,
+  onAdd,
+}: {
+  item: Product
+  index: number
+  total: number
+  onAdd: (p: Product) => void
+}) {
   const img = useRef<HTMLImageElement>(null)
+  const big = index === 0
   return (
     <article
-      className="sec-item group flex min-w-0 flex-col rounded-[28px] bg-white p-3 shadow-[0_10px_30px_-18px_rgba(47,29,16,0.45)] ring-1 ring-[#2f1d10]/10"
-      style={{ ['--d' as string]: 0.06 + Math.min(index, 8) * 0.04 }}
+      className={`sec-item group relative flex min-h-[320px] min-w-0 flex-col overflow-hidden rounded-[34px] bg-white p-3 text-[#2f1d10] shadow-[0_14px_40px_-22px_rgba(0,0,0,0.7)] max-xl:col-span-1 ${span(index, total)}`}
+      style={{ ['--d' as string]: 0.06 + Math.min(index, 8) * 0.05 }}
     >
       <div
-        className="relative aspect-[4/5] overflow-hidden rounded-[20px]"
-        style={{ background: 'radial-gradient(closest-side, rgba(255,214,160,0.3), rgba(255,214,160,0) 100%)' }}
+        className="relative min-h-0 flex-1 overflow-hidden rounded-[26px]"
+        style={{ background: 'radial-gradient(closest-side, rgba(255,214,160,0.35), rgba(255,214,160,0) 100%), #f2efe9' }}
       >
         <img
           ref={img}
@@ -21,22 +40,37 @@ function ShopCard({ item, index, onAdd }: { item: Product; index: number; onAdd:
           alt={item.title}
           draggable={false}
           className={`h-full w-full transition-transform duration-500 group-hover:scale-105 ${
-            item.id === 'aria' ? 'object-cover' : 'object-contain p-2'
+            item.id === 'aria' ? 'object-cover' : 'object-contain p-4'
           }`}
         />
       </div>
-      <h3 className="mt-3 text-[clamp(0.9rem,1.1cqw,1.1rem)] font-bold leading-tight tracking-[-0.01em]">{item.title}</h3>
-      <p className="mt-0.5 text-[12px] font-medium text-[#2f1d10]/55">{item.blurb}</p>
-      <div className="mt-3 flex items-center justify-between gap-2">
-        <span className="text-[clamp(1rem,1.25cqw,1.3rem)] font-extrabold tracking-[-0.02em]">{naira(item.price)}</span>
+      <div className="flex items-end justify-between gap-3 px-2 pb-1 pt-3">
+        <div className="min-w-0">
+          <h3
+            className={`font-extrabold leading-tight tracking-[-0.03em] ${
+              big ? 'text-[clamp(1.4rem,2.4cqw,2.8rem)]' : 'text-[clamp(1.05rem,1.5cqw,1.8rem)]'
+            }`}
+          >
+            {item.title}
+          </h3>
+          <p className="mt-0.5 truncate text-[clamp(11px,0.9cqw,15px)] font-bold text-[#2f1d10]/55">{item.blurb}</p>
+          <p
+            className={`mt-1 font-extrabold tracking-[-0.03em] ${
+              big ? 'text-[clamp(1.4rem,2.2cqw,2.6rem)]' : 'text-[clamp(1.05rem,1.4cqw,1.7rem)]'
+            }`}
+          >
+            {naira(item.price)}
+          </p>
+        </div>
         <AddToBag imgRef={img} tone="dark" compact label={`Add ${item.title} to bag`} onAdd={() => onAdd(item)} />
       </div>
     </article>
   )
 }
 
-// The shop: every piece in one place, filtered by category. It is the last scroll section:
-// `sheet` grows it out of a card over the categories, and once it is fully in (`live`) its own list scrolls.
+// The shop: every piece in one place, as big containers in a bento layout, filtered by category.
+// It is the last scroll section: `sheet` grows it out of the side panel over the categories, and once
+// it is fully in (`live`) its own list scrolls.
 export default function Shop({
   open,
   live,
@@ -61,34 +95,35 @@ export default function Shop({
       aria-label="Shop"
       aria-hidden={!open}
       style={sheet}
-      className={`absolute inset-0 z-[29] bg-[#f5eee0] px-5 pb-6 pt-[216px] text-[#2f1d10] [scrollbar-width:none] sm:px-8 sm:pt-[170px] xl:pl-[112px] xl:pr-8 xl:pt-[92px] [&::-webkit-scrollbar]:hidden ${
+      className={`absolute inset-0 z-[29] px-5 pb-6 pt-[216px] text-[#2f1d10] [container-type:inline-size] [scrollbar-width:none] sm:px-8 sm:pt-[170px] xl:pl-[112px] xl:pr-8 xl:pt-[92px] [&::-webkit-scrollbar]:hidden ${
         live ? 'overflow-y-auto' : 'overflow-hidden'
       }`}
     >
-      <div className="sec-item text-[#f5eee0]">
-        <h2 className="text-[clamp(2.4rem,min(6.4cqw,12vh),7rem)] font-extrabold leading-[0.95] tracking-[-0.055em]">
-          shop
-        </h2>
-        <p className="mt-2 flex flex-wrap gap-y-1 text-[clamp(11px,0.85cqw,14px)] font-medium text-[#f5eee0]/45">
-          {[null, ...categories].map((c, k) => (
-            <span key={c ?? 'all'}>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(24,minmax(0,1fr))] xl:auto-rows-[clamp(210px,31vh,360px)] xl:gap-4">
+        {/* The title container: big bold "shop" with the categories as bold pills */}
+        <div
+          className="sec-item flex min-w-0 flex-col justify-between rounded-[34px] bg-[#ececec] p-[clamp(1rem,1.6cqw,2rem)] max-xl:min-h-[200px] sm:col-span-2 xl:col-[span_10]"
+        >
+          <h2 className="text-[clamp(3rem,min(9cqw,17vh),9rem)] font-extrabold leading-[0.9] tracking-[-0.06em]">shop</h2>
+          <div className="flex flex-wrap gap-2">
+            {[null, ...categories].map((c) => (
               <button
+                key={c ?? 'all'}
                 type="button"
                 data-fx="none"
                 onClick={() => onCategory(c)}
-                className={`transition-colors hover:text-[#f5eee0] ${c === category ? 'font-bold text-[#f5eee0]' : ''}`}
+                className={`rounded-full px-[clamp(0.9rem,1.3cqw,1.5rem)] py-[clamp(0.45rem,0.8cqw,0.9rem)] text-[clamp(12px,1.05cqw,17px)] font-extrabold transition-colors ${
+                  c === category ? 'bg-[#2f1d10] text-[#f5eee0]' : 'bg-white text-[#2f1d10] hover:bg-[#2f1d10]/10'
+                }`}
               >
                 {c ?? 'All'}
               </button>
-              {k < categories.length && <span className="px-1.5">/</span>}
-            </span>
-          ))}
-        </p>
-      </div>
+            ))}
+          </div>
+        </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-3 pb-2 sm:grid-cols-3 xl:grid-cols-5 xl:gap-[0.9cqw]">
         {items.map((item, i) => (
-          <ShopCard key={item.id} item={item} index={i} onAdd={onAdd} />
+          <ShopCard key={item.id} item={item} index={i} total={items.length} onAdd={onAdd} />
         ))}
       </div>
     </section>
