@@ -42,7 +42,7 @@ export default function CartPanel({
     <aside
       aria-label="Cart"
       aria-hidden={!open}
-      className={`h-full shrink-0 overflow-hidden bg-[color:var(--cart-bg,#f5eee0)] text-ink [--ink:47_29_16] transition-[width,visibility] duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] max-sm:fixed max-sm:inset-0 max-sm:z-[90] max-sm:!w-auto ${
+      className={`h-full shrink-0 overflow-hidden bg-[color:var(--surface,#f5eee0)] text-ink transition-[width,visibility] duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] max-sm:fixed max-sm:inset-0 max-sm:z-[90] max-sm:!w-auto ${
         open ? 'visible' : 'invisible max-sm:hidden'
       }`}
       style={{ width: open ? W : 0 }}
@@ -54,7 +54,7 @@ export default function CartPanel({
             type="button"
             aria-label="Close cart"
             onClick={onClose}
-            className="grid h-11 w-11 place-items-center rounded-full bg-[#2f1d10] text-[#f5eee0] transition hover:scale-105"
+            className="grid h-11 w-11 place-items-center rounded-full bg-[color:var(--drop)] text-[color:var(--ondrop)] transition hover:scale-105"
           >
             <X size={20} strokeWidth={2.4} />
           </button>
@@ -71,7 +71,7 @@ export default function CartPanel({
           <>
             <div className="mt-6 flex-1 space-y-3 overflow-y-auto">
               {items.map((item) => (
-              <div key={item.id} className="flex gap-4 rounded-[28px] bg-white/55 p-3 shadow-[0_10px_28px_-18px_rgba(47,29,16,0.5)]">
+              <div key={item.id} className="flex gap-4 rounded-[28px] bg-[color:var(--surface2)] p-3 shadow-[0_10px_28px_-18px_rgba(47,29,16,0.5)]">
                 <div aria-hidden className="relative h-[104px] w-[118px] shrink-0 overflow-hidden rounded-[20px] bg-[#2a1a10]">
                   <div className="absolute inset-0" style={item.thumb} />
                 </div>
@@ -82,13 +82,13 @@ export default function CartPanel({
                     <p className="mt-1 text-[16px] font-extrabold tracking-[-0.02em]">{naira(item.price)}</p>
                   </div>
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 rounded-full bg-[#ece0c8] p-1">
+                    <div className="flex items-center gap-2 rounded-full bg-[color:var(--hover)] p-1">
                       <button
                         type="button"
                         aria-label="Decrease quantity"
                         data-fx="subtle"
                         onClick={() => onQty(item.id, -1)}
-                        className="grid h-7 w-7 place-items-center rounded-full bg-[#f5eee0] transition hover:bg-white"
+                        className="grid h-7 w-7 place-items-center rounded-full bg-[color:var(--surface)] transition hover:brightness-125"
                       >
                         <Minus size={14} strokeWidth={2.6} />
                       </button>
@@ -98,7 +98,7 @@ export default function CartPanel({
                         aria-label="Increase quantity"
                         data-fx="subtle"
                         onClick={() => onQty(item.id, 1)}
-                        className="grid h-7 w-7 place-items-center rounded-full bg-[#f5eee0] transition hover:bg-white"
+                        className="grid h-7 w-7 place-items-center rounded-full bg-[color:var(--surface)] transition hover:brightness-125"
                       >
                         <Plus size={14} strokeWidth={2.6} />
                       </button>
@@ -133,7 +133,7 @@ export default function CartPanel({
             </div>
             <button
               type="button"
-              className="mt-4 h-[56px] rounded-full bg-[#2f1d10] text-[16px] font-bold text-[#f5eee0] shadow-[0_12px_26px_-12px_rgba(20,10,4,0.8)] transition hover:brightness-125"
+              className="mt-4 h-[56px] rounded-full bg-[color:var(--drop)] text-[16px] font-bold text-[color:var(--ondrop)] shadow-[0_12px_26px_-12px_rgba(20,10,4,0.8)] transition hover:brightness-125"
             >
               Checkout
             </button>

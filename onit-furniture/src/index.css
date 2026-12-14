@@ -282,7 +282,6 @@ main.theme-sand {
   --surface: #e4d5b6;
   --surface2: #d6c49f;
   --hover: #efe3c8;
-  --cart-bg: #e4d5b6;
 }
 /* Pages that sit on the frame keep their own dark-brown text */
 [data-page] {
