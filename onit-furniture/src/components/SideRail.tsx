@@ -9,14 +9,13 @@ import {
 import {
   Bell,
   House,
-  LayoutGrid,
   MessageSquare,
   Search,
   Settings,
+  Store,
   User,
   type LucideIcon,
 } from 'lucide-react'
-import { scrollToStory } from '../scrollStory'
 
 const CREAM = '#f5eee0'
 const BROWN = '#2f1d10'
@@ -28,7 +27,7 @@ const SEARCH = 1
 const nav: { id: string; label: string; icon: LucideIcon }[] = [
   { id: 'home', label: 'Home', icon: House },
   { id: 'search', label: 'Search', icon: Search },
-  { id: 'browse', label: 'Browse', icon: LayoutGrid },
+  { id: 'shop', label: 'Shop', icon: Store },
   { id: 'chat', label: 'Messages', icon: MessageSquare },
 ]
 
@@ -48,7 +47,15 @@ type Geo = { tops: number[]; left: number; height: number }
 //
 // The active icon is a single deep brown "drop" that stretches from the old icon to the new one.
 // Search is special: the headline lifts, then a glass bar grows out of the search icon.
-export default function SideRail({ onSearchLift }: { onSearchLift?: (lifted: boolean) => void }) {
+export default function SideRail({
+  onSearchLift,
+  shopOpen = false,
+  onShop,
+}: {
+  onSearchLift?: (lifted: boolean) => void
+  shopOpen?: boolean
+  onShop?: (open: boolean) => void
+}) {
   const [page, setPage] = useState('home')
   const [hover, setHover] = useState<number | null>(null)
   const [bar, setBar] = useState(false)
@@ -111,6 +118,8 @@ export default function SideRail({ onSearchLift }: { onSearchLift?: (lifted: boo
       return
     }
     clearTimers()
+    // The shop is open exactly while its icon is the active one
+    onShop?.(id === 'shop')
     if (page === 'search') {
       // The bar tucks back into the icon first, then the drop moves on and the headline settles
       setBar(false)
@@ -121,35 +130,27 @@ export default function SideRail({ onSearchLift }: { onSearchLift?: (lifted: boo
     } else if (id === 'search') {
       // The drop slides to search, the headline lifts and the bar is already coming out of the
       // icon at the same time (no waiting for the headline to finish)
-      beforeRef.current = page
+      beforeRef.current = page === 'shop' ? 'home' : page
       goTo(from, id)
       onSearchLift?.(true)
       later(() => setBar(true), 40)
     } else {
       goTo(from, id)
     }
-    // The icon below search opens section two
-    if (id === 'browse') scrollToStory(1)
   }
-
-  // Back at the top (scrolled or sent home), Home is the active icon again
-  useEffect(() => {
-    let left = false
-    const onScroll = () => {
-      if (window.scrollY > window.innerHeight) left = true
-      else if (left && window.scrollY < 8) {
-        left = false
-        setPage((p) => (p === 'browse' ? 'home' : p))
-      }
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
 
   // Click anywhere outside the rail while search is open: the bar tucks away and the page you
   // came from becomes active again
   const selectRef = useRef(select)
   selectRef.current = select
+
+  // The shop can also be opened or closed from elsewhere (header Shop button, X, Escape, dock):
+  // the active icon follows
+  useEffect(() => {
+    if (shopOpen && page !== 'shop') selectRef.current('shop')
+    else if (!shopOpen && page === 'shop') selectRef.current('home')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shopOpen])
   useEffect(() => {
     if (page !== 'search') return
     const onDown = (e: PointerEvent) => {

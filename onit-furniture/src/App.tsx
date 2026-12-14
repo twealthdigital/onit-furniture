@@ -1,9 +1,10 @@
-import { useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import MaskCapture, { type MaskCaptureHandle } from './components/MaskCapture'
 import CartPanel, { type CartItem } from './components/CartPanel'
 import Collection from './components/Collection'
 import StoryDock from './components/StoryDock'
-import { type Piece } from './pieces'
+import { hero as heroPiece, type Piece } from './pieces'
+import Shop from './components/Shop'
 import Header from './components/Header'
 import HeroText from './components/HeroText'
 import InfoCard from './components/InfoCard'
@@ -16,10 +17,10 @@ const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms))
 // The hero chair, cropped from the hero photo (chair box as fractions of the image)
 const BOX = { l: 0.425, w: 0.48, t: 0.18, h: 0.75 }
 const ARIA = {
-  id: 'aria',
-  name: 'Aria Lounge Chair',
+  id: heroPiece.id,
+  name: heroPiece.title,
   sub: 'Living room collection',
-  price: 485000,
+  price: heroPiece.price,
   thumb: {
     backgroundImage: `url(${hero})`,
     backgroundSize: `${100 / BOX.w}% auto`,
@@ -37,6 +38,7 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
   const [bump, setBump] = useState(0)
   const [panelOpen, setPanelOpen] = useState(false)
   const [searchLift, setSearchLift] = useState(false)
+  const [shopOpen, setShopOpen] = useState(false)
   const cartRef = useRef<HTMLButtonElement>(null)
   const captureRef = useRef<MaskCaptureHandle>(null)
   const frameRef = useRef<HTMLDivElement>(null)
@@ -45,6 +47,22 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
   const dockRef = useRef<HTMLElement>(null)
   const sheetRef = useRef<HTMLDivElement>(null)
   useScrollStory(wrapRef, mainRef, frameRef, dockRef, sheetRef, setInCollection)
+
+  // Any "#shop" link on the page (header Shop button, the arrows on the cards) opens the shop
+  useEffect(() => {
+    const onHash = () => {
+      if (window.location.hash === '#shop') setShopOpen(true)
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+  const closeShop = useCallback(() => {
+    setShopOpen(false)
+    if (window.location.hash === '#shop') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    }
+  }, [])
+  const toggleShop = useCallback((open: boolean) => (open ? setShopOpen(true) : closeShop()), [closeShop])
 
   const addItem = (item: Omit<CartItem, 'qty'>) =>
     setItems((list) =>
@@ -148,6 +166,7 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
             each frame by useScrollStory) */}
         <div ref={sheetRef} aria-hidden className="pointer-events-none invisible absolute inset-0 z-[21]" />
         <Collection onAdd={addPiece} />
+        <Shop open={shopOpen} onClose={closeShop} onAddPiece={addPiece} onAddHero={addAria} />
         <div data-hero-layer>
           {/* Product card drops down and fades as you scroll */}
           <div
@@ -161,7 +180,7 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
           </div>
         </div>
         <Header
-          cartOpen={cartOpen || inCollection || items.length > 0}
+          cartOpen={cartOpen || inCollection || shopOpen || items.length > 0}
           cartCount={cartCount}
           bump={bump}
           cartRef={cartRef}
@@ -190,8 +209,8 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
       />
       <MaskCapture ref={captureRef} />
       {/* Rail sits in front of the left and bottom frame line */}
-      <SideRail onSearchLift={setSearchLift} />
-      <StoryDock ref={dockRef} />
+      <SideRail onSearchLift={setSearchLift} shopOpen={shopOpen} onShop={toggleShop} />
+      <StoryDock ref={dockRef} onShop={toggleShop} />
     </main>
     </div>
   )

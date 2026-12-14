@@ -5,6 +5,34 @@ import { pieces, type Piece } from '../pieces'
 
 const naira = (n: number) => `₦${n.toLocaleString('en-NG')}`
 
+// The price rolls from the old figure to the new one when another piece is picked
+function useCountUp(value: number, ms = 900) {
+  const [shown, setShown] = useState(value)
+  const from = useRef(value)
+  useEffect(() => {
+    const start = from.current
+    if (start === value) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      from.current = value
+      setShown(value)
+      return
+    }
+    const t0 = performance.now()
+    let raf = 0
+    const step = (now: number) => {
+      const t = Math.min(1, (now - t0) / ms)
+      const k = 1 - Math.pow(1 - t, 4)
+      const v = t < 1 ? Math.round(start + (value - start) * k) : value
+      from.current = v
+      setShown(v)
+      if (t < 1) raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [value, ms])
+  return shown
+}
+
 function Card({
   piece,
   index,
@@ -29,10 +57,10 @@ function Card({
         }`}
       >
         <span className="flex items-start justify-between">
-          <span className="text-[clamp(1.05rem,1.4cqw,1.6rem)] font-extrabold leading-none tracking-[-0.03em]">
-            {piece.name}
+          <span className="text-[clamp(0.9rem,1.1cqw,1.3rem)] font-extrabold leading-[1.05] tracking-[-0.02em]">
+            {piece.title}
           </span>
-          <span className="text-[11px] font-semibold text-ink/45">0{index + 1}</span>
+          <span className="ml-2 shrink-0 text-[11px] font-semibold text-ink/45">0{index + 1}</span>
         </span>
         <span className="mt-1.5 text-[clamp(0.66rem,0.76cqw,0.85rem)] font-medium leading-snug text-ink/60">
           {piece.blurb}
@@ -73,6 +101,7 @@ export default function Collection({ onAdd }: { onAdd: (piece: Piece) => void })
     }
   }, [])
   const piece = pieces[current]
+  const price = useCountUp(piece.price)
 
   // The big picture leans after the mouse and settles back when it leaves. The style is set
   // directly, so moving the mouse does not re-render the section.
@@ -148,8 +177,8 @@ export default function Collection({ onAdd }: { onAdd: (piece: Piece) => void })
         <div className="min-w-0">
           <h3 className="text-[clamp(1.05rem,1.6cqw,1.7rem)] font-bold tracking-[-0.02em]">{piece.title}</h3>
           <p className="mt-0.5 text-[clamp(0.7rem,0.85cqw,0.9rem)] font-medium text-[#f5eee0]/55">{piece.specs}</p>
-          <p className="mt-1 text-[clamp(1.15rem,1.7cqw,1.7rem)] font-extrabold tracking-[-0.02em]">
-            {naira(piece.price)}
+          <p className="mt-1 text-[clamp(1.15rem,1.7cqw,1.7rem)] font-extrabold tabular-nums tracking-[-0.02em]">
+            {naira(price)}
           </p>
         </div>
         {/* Fixed-size slot so nothing shifts when the button becomes a circle */}

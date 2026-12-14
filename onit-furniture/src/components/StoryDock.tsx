@@ -1,11 +1,11 @@
 import { forwardRef, useState, type CSSProperties } from 'react'
-import { Bell, House, LayoutGrid, MessageSquare, Search, Settings, User } from 'lucide-react'
+import { Bell, House, MessageSquare, Search, Settings, Store, User } from 'lucide-react'
 import { scrollToStory } from '../scrollStory'
 
 const nav = [
   { id: 'home', label: 'Home', icon: House },
   { id: 'search', label: 'Search', icon: Search },
-  { id: 'browse', label: 'New collection', icon: LayoutGrid },
+  { id: 'shop', label: 'Shop', icon: Store },
   { id: 'chat', label: 'Messages', icon: MessageSquare },
 ]
 
@@ -15,12 +15,18 @@ const quiet =
 // The side container of the next section. It starts exactly where the hero's profile pill is,
 // comes down as its own pill, grows taller, and the four page icons slide in above the account
 // icons. useScrollStory sets its size and the --in0…3 values every frame.
-const StoryDock = forwardRef<HTMLElement>(function StoryDock(_, ref) {
-  const [active, setActive] = useState('browse')
+type Props = { onShop?: (open: boolean) => void }
+
+const StoryDock = forwardRef<HTMLElement, Props>(function StoryDock({ onShop }, ref) {
+  const [active, setActive] = useState('shop')
 
   const press = (id: string) => {
-    if (id === 'home') return scrollToStory(0)
-    if (id === 'search')
+    if (id === 'home') {
+      onShop?.(false)
+      return scrollToStory(0)
+    }
+    if (id === 'search') {
+      onShop?.(false)
       // Back up to the hero, then open the search bar there
       return scrollToStory(0, () =>
         window.setTimeout(
@@ -28,8 +34,9 @@ const StoryDock = forwardRef<HTMLElement>(function StoryDock(_, ref) {
           700,
         ),
       )
+    }
     setActive(id)
-    if (id === 'browse') scrollToStory(1)
+    if (id === 'shop') onShop?.(true)
   }
 
   const ai = nav.findIndex((n) => n.id === active)

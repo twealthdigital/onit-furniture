@@ -180,3 +180,8 @@ html[data-intro-hold] {
 .story-covered [data-hero-layer] {
   visibility: hidden;
 }
+
+/* The shop is open: the page behind stays where it is */
+html.shop-open {
+  overflow: hidden;
+}
