@@ -19,7 +19,7 @@ function GlassPanel() {
   return (
     <aside
       aria-hidden
-      className="pointer-events-none absolute bottom-[11%] right-[2%] z-10 hidden h-[52%] w-[46%] text-[#2f1d10] xl:block"
+      className="pointer-events-none absolute bottom-[14%] right-[2%] z-10 hidden h-[46%] w-[44%] text-[#2f1d10] xl:block"
       style={{ fontSize: 'clamp(12px, 1cqw, 17px)' }}
     >
       <div
@@ -33,16 +33,16 @@ function GlassPanel() {
         className="absolute inset-0 rounded-[3em]"
         style={{ background: 'linear-gradient(135deg, rgba(255,255,255,0.45), rgba(255,255,255,0.05) 45%, rgba(255,255,255,0.2))' }}
       />
-      <div className="relative flex h-full flex-col justify-between p-[2em]">
+      <div className="relative flex h-full flex-col justify-between p-[1.5em]">
         <p className="text-[0.8em] font-extrabold uppercase tracking-[0.22em] text-[#2f1d10]/70">The Aria Experience</p>
         <div>
-          <p className="text-[3.3em] font-extrabold leading-[0.92] tracking-[-0.06em]">
+          <p className="text-[2.7em] font-extrabold leading-[0.92] tracking-[-0.06em]">
             Sit in
             <br />
             the glow.
           </p>
-          <p className="mt-[0.9em] max-w-[22em] text-[0.95em] font-bold leading-[1.4] text-[#2f1d10]/75">
-            Hand-finished walnut, deep channel-stitched comfort and warm evenings that never feel rushed.
+          <p className="mt-[0.6em] max-w-[24em] text-[0.9em] font-bold leading-[1.4] text-[#2f1d10]/75">
+            Hand-finished walnut and deep channel-stitched comfort.
           </p>
         </div>
       </div>
@@ -65,11 +65,11 @@ function ShopCard({
   const big = index === 0
   return (
     <article
-      className={`sec-item group relative flex min-h-[300px] min-w-0 flex-col overflow-hidden rounded-[34px] bg-white p-3 text-[#2f1d10] shadow-[0_14px_40px_-22px_rgba(0,0,0,0.7)] max-xl:col-span-1 ${span(index, total)}`}
+      className={`sec-item group relative flex min-h-[220px] min-w-0 flex-col overflow-hidden rounded-[34px] bg-white p-3 text-[#2f1d10] shadow-[0_14px_40px_-22px_rgba(0,0,0,0.7)] max-xl:col-span-1 ${span(index, total)}`}
       style={{ ['--d' as string]: 0.06 + Math.min(index, 8) * 0.05 }}
     >
       <div
-        className="relative min-h-[170px] flex-1 overflow-hidden rounded-[26px]"
+        className="relative min-h-[120px] flex-1 overflow-hidden rounded-[26px]"
         style={{ background: 'radial-gradient(closest-side, rgba(255,214,160,0.35), rgba(255,214,160,0) 100%), #f2efe9' }}
       >
         <img
@@ -87,15 +87,15 @@ function ShopCard({
         <div className="min-w-0">
           <h3
             className={`font-extrabold leading-tight tracking-[-0.03em] ${
-              big ? 'text-[clamp(1.4rem,2.4cqw,2.8rem)]' : 'text-[clamp(1.05rem,1.5cqw,1.8rem)]'
+              big ? 'text-[clamp(1.3rem,2.1cqw,2.4rem)]' : 'text-[clamp(1rem,1.25cqw,1.5rem)]'
             }`}
           >
             {item.title}
           </h3>
-          <p className="mt-0.5 truncate text-[clamp(11px,0.9cqw,15px)] font-bold text-[#2f1d10]/55">{item.blurb}</p>
+          {big && <p className="mt-0.5 truncate text-[clamp(11px,0.9cqw,15px)] font-bold text-[#2f1d10]/55">{item.blurb}</p>}
           <p
             className={`mt-1 font-extrabold tracking-[-0.03em] ${
-              big ? 'text-[clamp(1.4rem,2.2cqw,2.6rem)]' : 'text-[clamp(1.05rem,1.4cqw,1.7rem)]'
+              big ? 'text-[clamp(1.3rem,1.9cqw,2.3rem)]' : 'text-[clamp(1rem,1.2cqw,1.5rem)]'
             }`}
           >
             {naira(item.price)}
@@ -138,12 +138,12 @@ export default function Shop({
         live ? 'overflow-y-auto' : 'overflow-hidden'
       }`}
     >
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(24,minmax(0,1fr))] xl:auto-rows-[minmax(clamp(300px,31vh,360px),auto)] xl:gap-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(24,minmax(0,1fr))] xl:auto-rows-[minmax(clamp(220px,24vh,270px),auto)] xl:gap-4">
         {/* The title container: big bold "shop" with the categories as bold pills */}
         <div
-          className="sec-item flex min-w-0 flex-col justify-between rounded-[34px] bg-[#ececec] p-[clamp(1rem,1.6cqw,2rem)] max-xl:min-h-[200px] sm:col-span-2 xl:col-[span_10]"
+          className="sec-item flex min-w-0 flex-col justify-between rounded-[34px] bg-[#ececec] p-[clamp(1rem,1.4cqw,1.75rem)] max-xl:min-h-[200px] sm:col-span-2 xl:col-[span_10]"
         >
-          <h2 className="text-[clamp(3rem,min(9cqw,17vh),9rem)] font-extrabold leading-[0.9] tracking-[-0.06em]">shop</h2>
+          <h2 className="text-[clamp(2.8rem,min(8cqw,13vh),8rem)] font-extrabold leading-[0.9] tracking-[-0.06em]">shop</h2>
           <div className="flex flex-wrap gap-2">
             {[null, ...categories].map((c) => (
               <button
