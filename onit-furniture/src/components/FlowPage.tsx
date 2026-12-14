@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, ShoppingBag } from 'lucide-react'
 
 export type FlowItem = {
@@ -31,6 +31,7 @@ export default function FlowPage({
   items,
   pickIcon,
   paused = false,
+  slide,
   onPick,
   children,
 }: {
@@ -39,6 +40,8 @@ export default function FlowPage({
   items: FlowItem[]
   pickIcon: 'bag' | 'arrow'
   paused?: boolean
+  // When given, the page is a scroll section: it is placed by this transform instead of fading in
+  slide?: string
   onPick: (item: FlowItem, from: Insets, index: number) => void
   children?: ReactNode
 }) {
@@ -85,8 +88,13 @@ export default function FlowPage({
       data-page
       aria-label={title}
       aria-hidden={!open}
-      className={`absolute inset-0 z-[28] flex flex-col overflow-hidden bg-[#f2f2f2] px-5 pb-5 pt-[216px] text-[#222] transition-[opacity,transform,visibility] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-8 sm:pt-[170px] xl:pl-[112px] xl:pr-8 xl:pt-[100px] ${
-        open ? 'visible translate-y-0 opacity-100' : 'invisible translate-y-6 opacity-0'
+      style={slide ? ({ transform: slide, willChange: 'transform' } as CSSProperties) : undefined}
+      className={`absolute inset-0 z-[28] flex flex-col overflow-hidden bg-[#f2f2f2] px-5 pb-5 pt-[216px] text-[#222] sm:px-8 sm:pt-[170px] xl:pl-[112px] xl:pr-8 xl:pt-[100px] ${
+        slide
+          ? ''
+          : `transition-[opacity,transform,visibility] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              open ? 'visible translate-y-0 opacity-100' : 'invisible translate-y-6 opacity-0'
+            }`
       }`}
     >
       <div>

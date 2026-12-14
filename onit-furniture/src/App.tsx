@@ -5,7 +5,6 @@ import Collection from './components/Collection'
 import StoryDock from './components/StoryDock'
 import { hero as heroPiece, type Piece, type Product } from './pieces'
 import Shop from './components/Shop'
-import CollectionsPage from './components/CollectionsPage'
 import CategoriesPage from './components/CategoriesPage'
 import type { View } from './views'
 import Header from './components/Header'
@@ -15,6 +14,7 @@ import ProductCard from './components/ProductCard'
 import SideRail from './components/SideRail'
 import hero from './assets/hero-chair-night.webp'
 import { useScrollStory } from './useScrollStory'
+import { EXTRA, scrollToStory } from './scrollStory'
 
 const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms))
 // The hero chair, cropped from the hero photo (chair box as fractions of the image)
@@ -41,7 +41,9 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
   const [bump, setBump] = useState(0)
   const [panelOpen, setPanelOpen] = useState(false)
   const [searchLift, setSearchLift] = useState(false)
-  const [view, setView] = useState<View | null>(null)
+  // Past the hero -> collection story the page keeps scrolling: 0 = collection, 1 = categories, 2 = shop
+  const [stage, setStage] = useState(0)
+  const [shopLive, setShopLive] = useState(false)
   const [shopCat, setShopCat] = useState<string | null>(null)
   const cartRef = useRef<HTMLButtonElement>(null)
   const captureRef = useRef<MaskCaptureHandle>(null)
@@ -52,27 +54,51 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
   const sheetRef = useRef<HTMLDivElement>(null)
   useScrollStory(wrapRef, mainRef, frameRef, dockRef, sheetRef, setInCollection)
 
-  // Any "#shop" link on the page (header Shop button, the arrows on the cards) opens the shop
+  // The section the page is on right now (null while still on the hero)
+  const view: View | null = inCollection ? (['collections', 'categories', 'shop'] as const)[stage] : null
+
+  // Beyond the story, scrolling slides the categories up over the collection, then the shop over
+  // the categories: --sec runs from 0 to EXTRA while those screens go by
+  useEffect(() => {
+    const main = mainRef.current
+    const wrap = wrapRef.current
+    if (!main || !wrap) return
+    let last = ''
+    const update = () => {
+      const vh = window.innerHeight
+      const storyEnd = wrap.offsetHeight - vh - EXTRA * vh
+      const ex = Math.min(EXTRA, Math.max(0, (window.scrollY - storyEnd) / vh))
+      const s = ex.toFixed(3)
+      if (s !== last) {
+        last = s
+        main.style.setProperty('--sec', s)
+      }
+      setStage(ex < 0.5 ? 0 : ex < 1.5 ? 1 : 2)
+      setShopLive(ex > 1.97)
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [])
+
+  // Every icon / button that opens a section glides the page to it
+  const openView = useCallback((v: View | null) => {
+    scrollToStory(v === null ? 0 : v === 'collections' ? 1 : v === 'categories' ? 2 : 3)
+  }, [])
+  // Any "#shop" link on the page (header Shop button) glides down to the shop
   useEffect(() => {
     const onHash = () => {
-      if (window.location.hash === '#shop') setView('shop')
+      if (window.location.hash !== '#shop') return
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+      openView('shop')
     }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
-  }, [])
-  const closeView = useCallback(() => {
-    setView(null)
-    if (window.location.hash === '#shop') {
-      window.history.replaceState(null, '', window.location.pathname + window.location.search)
-    }
-  }, [])
-  const openView = useCallback((v: View | null) => (v ? setView(v) : closeView()), [closeView])
-  useEffect(() => {
-    if (!view) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeView()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [view, closeView])
+  }, [openView])
   const addProduct = (p: Product) => (p.piece ? addPiece(p.piece) : addAria())
 
   const addItem = (item: Omit<CartItem, 'qty'>) =>
@@ -157,9 +183,9 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
   return (
     // Tall wrapper = the scroll distance of the story. <main> stays pinned inside it, so the whole
     // show keeps playing inside the rounded cream frame while you scroll.
-    <div ref={wrapRef} style={{ height: 'calc(max(100svh, 620px) + 240vh)' }}>
+    <div ref={wrapRef} style={{ height: `calc(max(100svh, 620px) + 240vh + ${EXTRA * 100}vh)` }}>
     {/* The cream padding is the thin frame line around the whole screen */}
-    <main ref={mainRef} className={`sticky top-0 flex h-svh min-h-[620px] w-full overflow-hidden bg-[color:var(--surface)] p-[4px] ${view ? 'theme-brown' : ''}`}>
+    <main ref={mainRef} className={`sticky top-0 flex h-svh min-h-[620px] w-full overflow-hidden bg-[color:var(--surface)] p-[4px] ${view === 'categories' ? 'theme-brown' : ''}`}>
       <div ref={frameRef} className="relative h-full min-w-0 flex-1 overflow-hidden rounded-[28px] [container-type:inline-size] sm:rounded-[40px] lg:rounded-[56px]">
         <div data-hero-layer className="absolute inset-0">
           <img
@@ -177,15 +203,19 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
             each frame by useScrollStory) */}
         <div ref={sheetRef} aria-hidden className="pointer-events-none invisible absolute inset-0 z-[21]" />
         <Collection onAdd={addPiece} />
-        <CollectionsPage open={view === 'collections'} onAdd={addProduct} />
         <CategoriesPage
           open={view === 'categories'}
-          onPick={(c) => {
-            setShopCat(c)
-            setView('shop')
-          }}
+          slide="translateY(calc((1 - clamp(0, var(--sec, 0), 1)) * 100%))"
+          onAdd={addProduct}
         />
-        <Shop open={view === 'shop'} category={shopCat} onCategory={setShopCat} onClose={closeView} onAdd={addProduct} />
+        <Shop
+          open={view === 'shop'}
+          live={shopLive}
+          slide="translateY(calc((1 - clamp(0, var(--sec, 0) - 1, 1)) * 100%))"
+          category={shopCat}
+          onCategory={setShopCat}
+          onAdd={addProduct}
+        />
         <div data-hero-layer>
           {/* Product card drops down and fades as you scroll */}
           <div
@@ -229,7 +259,7 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
       <MaskCapture ref={captureRef} />
       {/* Rail sits in front of the left and bottom frame line */}
       <SideRail onSearchLift={setSearchLift} view={view} onView={openView} />
-      <StoryDock ref={dockRef} onView={openView} />
+      <StoryDock ref={dockRef} active={view ?? 'collections'} onView={openView} />
     </main>
     </div>
   )

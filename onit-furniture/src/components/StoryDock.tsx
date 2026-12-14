@@ -1,7 +1,7 @@
-import { forwardRef, useState, type CSSProperties } from 'react'
+import { forwardRef, type CSSProperties } from 'react'
 import { Bell, House, LayoutGrid, Search, Settings, Sofa, Store, User } from 'lucide-react'
 import { scrollToStory } from '../scrollStory'
-import { views, type View } from '../views'
+import type { View } from '../views'
 
 const nav = [
   { id: 'home', label: 'Home', icon: House },
@@ -11,24 +11,16 @@ const nav = [
   { id: 'shop', label: 'Shop', icon: Store },
 ]
 
-const quiet =
-  'grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[color:var(--surface2)] text-ink/60 transition hover:bg-[color:var(--hover)] hover:text-ink'
+// The side container of the sections. It starts exactly where the hero's profile pill is, comes
+// down as its own pill, grows taller, and the five page icons slide in (home, search, collections,
+// categories, shop). useScrollStory sets its size and the --in0…4 values every frame.
+// `active` follows the scroll: the section the page is on right now.
+type Props = { active: View; onView?: (view: View | null) => void }
 
-// The side container of the next section. It starts exactly where the hero's profile pill is,
-// comes down as its own pill, grows taller, and the four page icons slide in above the account
-// icons. useScrollStory sets its size and the --in0…3 values every frame.
-type Props = { onView?: (view: View | null) => void }
-
-const StoryDock = forwardRef<HTMLElement, Props>(function StoryDock({ onView }, ref) {
-  const [active, setActive] = useState('collections')
-
+const StoryDock = forwardRef<HTMLElement, Props>(function StoryDock({ active, onView }, ref) {
   const press = (id: string) => {
-    if (id === 'home') {
-      onView?.(null)
-      return scrollToStory(0)
-    }
+    if (id === 'home') return onView?.(null)
     if (id === 'search') {
-      onView?.(null)
       // Back up to the hero, then open the search bar there
       return scrollToStory(0, () =>
         window.setTimeout(
@@ -37,8 +29,7 @@ const StoryDock = forwardRef<HTMLElement, Props>(function StoryDock({ onView }, 
         ),
       )
     }
-    setActive(id)
-    if (views.includes(id)) onView?.(id as View)
+    onView?.(id as View)
   }
 
   const ai = nav.findIndex((n) => n.id === active)
@@ -46,7 +37,7 @@ const StoryDock = forwardRef<HTMLElement, Props>(function StoryDock({ onView }, 
   return (
     <nav
       ref={ref}
-      aria-label="Collection"
+      aria-label="Sections"
       className="invisible absolute z-[61] overflow-hidden bg-[color:var(--surface)]"
     >
       <div className="absolute inset-x-0 top-4 flex flex-col items-center gap-3">
@@ -78,27 +69,24 @@ const StoryDock = forwardRef<HTMLElement, Props>(function StoryDock({ onView }, 
             </button>
           </div>
         ))}
-        <span aria-hidden className="mt-1 h-px w-8 bg-ink/15" style={{ opacity: 'var(--in4, 0)' }} />
       </div>
 
+      {/* Only while the dock is still the hero's profile pill; they leave as it grows into the nav */}
       <div
         data-dock-account
+        aria-hidden
         className="absolute inset-x-0 flex flex-col items-center gap-2.5"
-        style={{ bottom: 'var(--pad, 8px)', transform: 'translateX(var(--nudge, 2px))' }}
+        style={{ bottom: 'var(--pad, 8px)', transform: 'translateX(var(--nudge, 2px))', opacity: 'var(--acct, 1)' }}
       >
-        <button
-          type="button"
-          aria-label="Profile"
-          className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#a2693c] to-[#5b3720] text-[#f5eee0] ring-[3px] ring-white transition hover:brightness-110"
-        >
+        <span className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#a2693c] to-[#5b3720] text-[#f5eee0] ring-[3px] ring-white">
           <User size={20} strokeWidth={2} />
-        </button>
-        <button type="button" aria-label="Notifications" className={quiet}>
+        </span>
+        <span className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[color:var(--surface2)] text-ink/60">
           <Bell size={18} strokeWidth={1.9} />
-        </button>
-        <button type="button" aria-label="Settings" className={quiet}>
+        </span>
+        <span className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[color:var(--surface2)] text-ink/60">
           <Settings size={18} strokeWidth={1.9} />
-        </button>
+        </span>
       </div>
     </nav>
   )

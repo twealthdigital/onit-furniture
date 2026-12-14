@@ -114,7 +114,7 @@ export default function SideRail({
     later(() => setTravel(null), 600)
   }
 
-  const select = (id: string) => {
+  const select = (id: string, silent = false) => {
     const from = nav.findIndex((n) => n.id === page)
     if (id === page) {
       if (id === 'search' && bar) inputRef.current?.focus()
@@ -122,7 +122,7 @@ export default function SideRail({
     }
     clearTimers()
     // A page of the shop is open exactly while its icon is the active one
-    onView?.(views.includes(id) ? (id as View) : null)
+    if (!silent) onView?.(views.includes(id) ? (id as View) : null)
     if (page === 'search') {
       // The bar tucks back into the icon first, then the drop moves on and the headline settles
       setBar(false)
@@ -150,8 +150,8 @@ export default function SideRail({
   // The pages can also be opened or closed from elsewhere (header Shop button, X, Escape, dock):
   // the active icon follows
   useEffect(() => {
-    if (view && page !== view) selectRef.current(view)
-    else if (!view && views.includes(page)) selectRef.current('home')
+    if (view && page !== view) selectRef.current(view, true)
+    else if (!view && views.includes(page)) selectRef.current('home', true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view])
   useEffect(() => {
