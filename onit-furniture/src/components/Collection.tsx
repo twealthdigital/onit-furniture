@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { ArrowUpRight, Check, ShoppingBag } from 'lucide-react'
 import { flyToCart } from '../flyToCart'
 import { pieces, type Piece } from '../pieces'
@@ -74,6 +74,25 @@ export default function Collection({ onAdd }: { onAdd: (piece: Piece) => void })
   }, [])
   const piece = pieces[current]
 
+  // The big picture leans after the mouse and settles back when it leaves. The style is set
+  // directly, so moving the mouse does not re-render the section.
+  const tilt = useRef<HTMLDivElement>(null)
+  const lean = (e: PointerEvent<HTMLDivElement>) => {
+    const el = tilt.current
+    if (!el || e.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const r = e.currentTarget.getBoundingClientRect()
+    const x = (e.clientX - r.left) / r.width - 0.5
+    const y = (e.clientY - r.top) / r.height - 0.5
+    el.style.transitionDuration = '0.2s'
+    el.style.transform = `perspective(900px) rotateX(${(-y * 14).toFixed(2)}deg) rotateY(${(x * 20).toFixed(2)}deg) translate3d(${(x * 18).toFixed(1)}px, ${(y * 12).toFixed(1)}px, 0) scale(1.03)`
+  }
+  const rest = () => {
+    const el = tilt.current
+    if (!el) return
+    el.style.transitionDuration = '0.7s'
+    el.style.transform = ''
+  }
+
   // Button rolls into a spinning circle, the picture flies to the cart, then it is counted
   const add = async () => {
     if (status !== 'idle' || !big.current) return
@@ -105,20 +124,24 @@ export default function Collection({ onAdd }: { onAdd: (piece: Piece) => void })
 
       {/* The chosen piece, as large as the screen allows */}
       <div
+        onPointerMove={lean}
+        onPointerLeave={rest}
         className="story-item relative min-h-0 flex-1 xl:col-start-1 xl:row-span-3 xl:row-start-1"
         style={{
           transitionDelay: '0.06s',
           background: 'radial-gradient(closest-side, rgba(255,214,160,0.22), rgba(255,214,160,0) 100%)',
         }}
       >
-        <img
-          key={piece.id}
-          ref={big}
-          src={piece.image}
-          alt={piece.title}
-          draggable={false}
-          className="absolute inset-0 h-full w-full animate-pop object-contain"
-        />
+        <div ref={tilt} className="absolute inset-0 transition-transform ease-out will-change-transform">
+          <img
+            key={piece.id}
+            ref={big}
+            src={piece.image}
+            alt={piece.title}
+            draggable={false}
+            className="absolute inset-0 h-full w-full animate-pop object-contain"
+          />
+        </div>
       </div>
 
       <div className="story-item flex items-end justify-between gap-3 xl:col-start-2 xl:row-start-2 xl:pt-3" style={{ transitionDelay: '0.1s' }}>
