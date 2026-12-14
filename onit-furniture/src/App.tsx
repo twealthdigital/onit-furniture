@@ -160,8 +160,7 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
   useEffect(() => {
     const m = mainRef.current
     if (!m) return
-    m.classList.toggle('theme-brown', view === 'categories')
-    m.classList.toggle('theme-sand', view === 'shop')
+    m.classList.toggle('theme-brown', view === 'categories' || view === 'shop')
   }, [view])
 
   // Every icon / button that opens a section glides the page to it
@@ -290,7 +289,7 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
         <Shop
           open={view === 'shop'}
           live={shopLive}
-          sheet={sheetStyle('--u2', '--s2', on2, 2, '#f5eee0')}
+          sheet={sheetStyle('--u2', '--s2', on2, 2, '#160d07')}
           category={shopCat}
           onCategory={setShopCat}
           onAdd={addProduct}
