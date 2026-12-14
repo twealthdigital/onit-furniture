@@ -123,7 +123,7 @@ export default function FlowPage({
         onPointerEnter={(e) => e.pointerType === 'mouse' && setHold(true)}
         onPointerLeave={() => setHold(false)}
       >
-        <div className="absolute inset-0" style={{ ['--h' as string]: 'min(68cqh, 36cqw)', perspective: 'calc(var(--h) * 3.6)' }}>
+        <div className="absolute inset-0" style={{ ['--h' as string]: 'min(84cqh, 42cqw)', perspective: 'calc(var(--h) * 3.6)' }}>
           {items.map((it, i) => {
             let d = (((i - a) % n) + n) % n
             if (d > n / 2) d -= n

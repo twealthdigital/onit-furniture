@@ -75,14 +75,30 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
     let raf = 0
     let last = 0
     const paint = () => {
-      main.style.setProperty('--e1', ease(clamp(cur)).toFixed(4))
-      main.style.setProperty('--e2', ease(clamp(cur - 1)).toFixed(4))
+      // per section: --u = stretch up to the top, --s = spread sideways (see sheet.ts)
+      const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a))
+      for (const k of [1, 2]) {
+        const t = clamp(cur - (k - 1))
+        main.style.setProperty(`--u${k}`, ease(seg(t, 0, 0.6)).toFixed(4))
+        main.style.setProperty(`--s${k}`, ease(seg(t, 0.5, 1)).toFixed(4))
+      }
+      // the side icons slide out while the sheet stretches and come back in one by one on the new page
+      for (let i = 0; i < 5; i++) {
+        let v = 1
+        for (const k of [1, 2]) {
+          const t = cur - (k - 1)
+          if (t <= 0 || t >= 1) continue
+          const a = 0.5 + i * 0.07
+          v = Math.min(v, t < 0.3 ? 1 - ease(seg(t, 0, 0.3)) : ease(seg(t, a, a + 0.2)))
+        }
+        main.style.setProperty(`--dk${i}`, v.toFixed(3))
+      }
       // the side panel stretches while a section grows over the last one (0 -> 1 -> 0 per section)
       const w = (t: number) => Math.sin(Math.PI * clamp(t))
       main.style.setProperty('--dst', Math.max(w(cur), w(cur - 1)).toFixed(3))
       // hidden until the sheet has really started, so its starting card never lingers at the bottom
-      setOn1(ease(clamp(cur)) > 0.001)
-      setOn2(ease(clamp(cur - 1)) > 0.001)
+      setOn1(ease(seg(clamp(cur), 0, 0.6)) > 0.001)
+      setOn2(ease(seg(clamp(cur - 1), 0, 0.6)) > 0.001)
     }
     const tick = (now: number) => {
       const dt = last ? Math.min(64, now - last) : 16.7
@@ -245,13 +261,13 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
         <Collection onAdd={addPiece} />
         <CategoriesPage
           open={view === 'categories'}
-          sheet={sheetStyle('--e1', on1, '--e2')}
+          sheet={sheetStyle('--u1', '--s1', on1, '--u2')}
           onAdd={addProduct}
         />
         <Shop
           open={view === 'shop'}
           live={shopLive}
-          sheet={sheetStyle('--e2', on2)}
+          sheet={sheetStyle('--u2', '--s2', on2)}
           category={shopCat}
           onCategory={setShopCat}
           onAdd={addProduct}

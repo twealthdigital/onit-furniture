@@ -86,7 +86,7 @@ const StoryDock = forwardRef<HTMLElement, Props>(function StoryDock({ active, on
                 width: 44 + 2 * grow,
                 top: ai * 56 - grow,
                 bottom: (nav.length - 1 - ai) * 56 - grow,
-                opacity: 'var(--in0, 0)',
+                opacity: `calc(var(--in0, 0) * var(--dk${ai}, 1))`,
                 transform: `scaleX(${travel ? 0.88 : 1})`,
                 transition: `top ${travel === 'down' ? trail : travel === 'up' ? lead : norm}, bottom ${
                   travel === 'down' ? lead : travel === 'up' ? trail : norm
@@ -103,8 +103,8 @@ const StoryDock = forwardRef<HTMLElement, Props>(function StoryDock({ active, on
             onBlur={() => setHover(null)}
             style={
               {
-                opacity: `var(--in${i}, 0)`,
-                transform: `translateX(calc((1 - var(--in${i}, 0)) * -76px))`,
+                opacity: `calc(var(--in${i}, 0) * var(--dk${i}, 1))`,
+                transform: `translateX(calc((1 - var(--in${i}, 0)) * -76px + (1 - var(--dk${i}, 1)) * -76px))`,
               } as CSSProperties
             }
           >
