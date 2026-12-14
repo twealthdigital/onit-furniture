@@ -10,7 +10,7 @@ export function sheetStyle(e: string, on: boolean, out?: string): CSSProperties 
     clipPath:
       'inset(calc((1 - var(--e)) * (100% - 96px)) calc((1 - var(--e)) * 32px) calc((1 - var(--e)) * 24px) calc((1 - var(--e)) * 112px) round calc((1 - var(--e)) * 34px))',
     visibility: on ? 'visible' : 'hidden',
-    opacity: out ? `calc(1 - var(${out}) * 1.5)` : undefined,
+    opacity: `calc(clamp(0, var(--e) * 40, 1) * ${out ? `(1 - var(${out}) * 1.5)` : '1'})`,
     translate: out ? `0 calc(var(${out}) * -4vh)` : undefined,
     willChange: 'clip-path',
   }

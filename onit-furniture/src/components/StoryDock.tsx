@@ -3,6 +3,14 @@ import { Bell, House, LayoutGrid, Search, Settings, Sofa, Store, User } from 'lu
 import { scrollToStory } from '../scrollStory'
 import type { View } from '../views'
 
+// Dock-style wave around the hovered icon (same as the home rail): it swells and bulges out to
+// the right, its neighbours follow by less and less
+function wave(i: number, h: number | null) {
+  const d = h === null ? 99 : i - h
+  const pull = Math.exp(-(d * d) / 1.1)
+  return { shift: pull * 8, scale: 1 + pull * 0.24 }
+}
+
 const nav = [
   { id: 'home', label: 'Home', icon: House },
   { id: 'search', label: 'Search', icon: Search },
@@ -36,6 +44,7 @@ const StoryDock = forwardRef<HTMLElement, Props>(function StoryDock({ active, on
   }
 
   const ai = nav.findIndex((n) => n.id === active)
+  const [hover, setHover] = useState<number | null>(null)
 
   // Liquid drop: when the active icon changes, the edge that leads the way moves first and the
   // trailing edge follows a beat later, so the drop stretches between icons and squeezes back
@@ -57,24 +66,41 @@ const StoryDock = forwardRef<HTMLElement, Props>(function StoryDock({ active, on
       ref={ref}
       aria-label="Sections"
       className="invisible absolute z-[61] overflow-hidden bg-[color:var(--surface)]"
+      // Stretches like liquid while the page moves from one section to the next
+      style={{
+        transform: 'scale(calc(1 - var(--dst, 0) * 0.08), calc(1 + var(--dst, 0) * 0.1))',
+        transformOrigin: '50% 100%',
+      }}
+      onMouseLeave={() => setHover(null)}
     >
       <div className="absolute inset-x-0 top-4 flex flex-col items-center gap-3">
-        <span
-          aria-hidden
-          className="absolute left-1/2 -ml-[22px] w-11 rounded-full bg-[color:var(--drop)]"
-          style={{
-            top: ai * 56,
-            bottom: (nav.length - 1 - ai) * 56,
-            opacity: 'var(--in0, 0)',
-            transform: `scaleX(${travel ? 0.88 : 1})`,
-            transition: `top ${travel === 'down' ? trail : travel === 'up' ? lead : norm}, bottom ${
-              travel === 'down' ? lead : travel === 'up' ? trail : norm
-            }, transform 200ms ease`,
-          }}
-        />
+        {(() => {
+          const w = wave(ai, hover)
+          const grow = 22 * (w.scale - 1)
+          return (
+            <span
+              aria-hidden
+              className="absolute left-1/2 rounded-full bg-[color:var(--drop)]"
+              style={{
+                marginLeft: -22 + w.shift - grow,
+                width: 44 + 2 * grow,
+                top: ai * 56 - grow,
+                bottom: (nav.length - 1 - ai) * 56 - grow,
+                opacity: 'var(--in0, 0)',
+                transform: `scaleX(${travel ? 0.88 : 1})`,
+                transition: `top ${travel === 'down' ? trail : travel === 'up' ? lead : norm}, bottom ${
+                  travel === 'down' ? lead : travel === 'up' ? trail : norm
+                }, margin-left ${norm}, width ${norm}, transform 200ms ease`,
+              }}
+            />
+          )
+        })()}
         {nav.map(({ id, label, icon: Icon }, i) => (
           <div
             key={id}
+            onMouseEnter={() => setHover(i)}
+            onFocus={() => setHover(i)}
+            onBlur={() => setHover(null)}
             style={
               {
                 opacity: `var(--in${i}, 0)`,
@@ -82,6 +108,12 @@ const StoryDock = forwardRef<HTMLElement, Props>(function StoryDock({ active, on
               } as CSSProperties
             }
           >
+            <div
+              style={{
+                transform: `translateX(${wave(i, hover).shift}px) scale(${wave(i, hover).scale})`,
+                transition: 'transform 300ms cubic-bezier(0.3,1.2,0.5,1)',
+              }}
+            >
             <button
               type="button"
               aria-label={label}
@@ -93,6 +125,7 @@ const StoryDock = forwardRef<HTMLElement, Props>(function StoryDock({ active, on
             >
               <Icon size={18} strokeWidth={active === id ? 2.3 : 1.9} />
             </button>
+            </div>
           </div>
         ))}
       </div>

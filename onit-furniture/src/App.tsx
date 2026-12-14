@@ -77,8 +77,12 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
     const paint = () => {
       main.style.setProperty('--e1', ease(clamp(cur)).toFixed(4))
       main.style.setProperty('--e2', ease(clamp(cur - 1)).toFixed(4))
-      setOn1(cur > 0.002)
-      setOn2(cur > 1.002)
+      // the side panel stretches while a section grows over the last one (0 -> 1 -> 0 per section)
+      const w = (t: number) => Math.sin(Math.PI * clamp(t))
+      main.style.setProperty('--dst', Math.max(w(cur), w(cur - 1)).toFixed(3))
+      // hidden until the sheet has really started, so its starting card never lingers at the bottom
+      setOn1(ease(clamp(cur)) > 0.001)
+      setOn2(ease(clamp(cur - 1)) > 0.001)
     }
     const tick = (now: number) => {
       const dt = last ? Math.min(64, now - last) : 16.7
@@ -111,6 +115,15 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
       cancelAnimationFrame(raf)
     }
   }, [])
+
+  // Frame colours per section. Set with classList, not in JSX: a re-render that changes main's
+  // className would wipe the classes the scroll story toggles on it (story-s2, story-dock-on …)
+  useEffect(() => {
+    const m = mainRef.current
+    if (!m) return
+    m.classList.toggle('theme-brown', view === 'categories')
+    m.classList.toggle('theme-sand', view === 'shop')
+  }, [view])
 
   // Every icon / button that opens a section glides the page to it
   const openView = useCallback((v: View | null) => {
@@ -212,7 +225,7 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
     // show keeps playing inside the rounded cream frame while you scroll.
     <div ref={wrapRef} style={{ height: `calc(max(100svh, 620px) + 240vh + ${EXTRA * 100}vh)` }}>
     {/* The cream padding is the thin frame line around the whole screen */}
-    <main ref={mainRef} className={`sticky top-0 flex h-svh min-h-[620px] w-full overflow-hidden bg-[color:var(--surface)] p-[4px] ${view === 'categories' ? 'theme-brown' : view === 'shop' ? 'theme-sand' : ''}`}>
+    <main ref={mainRef} className={`sticky top-0 flex h-svh min-h-[620px] w-full overflow-hidden bg-[color:var(--surface)] p-[4px]`}>
       <div ref={frameRef} className="relative h-full min-w-0 flex-1 overflow-hidden rounded-[28px] [container-type:inline-size] sm:rounded-[40px] lg:rounded-[56px]">
         <div data-hero-layer className="absolute inset-0">
           <img
