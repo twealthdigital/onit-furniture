@@ -73,11 +73,7 @@ export default function CartPanel({
               {items.map((item) => (
               <div key={item.id} className="flex gap-4 rounded-[28px] bg-white/55 p-3 shadow-[0_10px_28px_-18px_rgba(47,29,16,0.5)]">
                 <div aria-hidden className="relative h-[104px] w-[118px] shrink-0 overflow-hidden rounded-[20px] bg-[#2a1a10]">
-                  {item.id === 'aria' ? (
-                    <div className="absolute inset-0" style={item.thumb} />
-                  ) : (
-                    <div className="absolute inset-y-0 left-1/2 aspect-[6/7] -translate-x-1/2" style={item.thumb} />
-                  )}
+                  <div className="absolute inset-0" style={item.thumb} />
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
                   <div>

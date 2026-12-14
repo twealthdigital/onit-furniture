@@ -10,7 +10,7 @@ export default function HeroText({ lifted = false }: { lifted?: boolean }) {
           transparency right where the chair starts, so the chair is never touched */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 left-0 hidden xl:block"
+        className="hero-blur pointer-events-none absolute inset-y-0 left-0 hidden xl:block"
         style={{
           width: 'min(42cqw, calc(64cqw - 37.7vh))',
           background:

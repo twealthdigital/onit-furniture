@@ -3,7 +3,7 @@ import MaskCapture, { type MaskCaptureHandle } from './components/MaskCapture'
 import CartPanel, { type CartItem } from './components/CartPanel'
 import Collection from './components/Collection'
 import StoryDock from './components/StoryDock'
-import { frameStyle, type Piece } from './pieces'
+import { type Piece } from './pieces'
 import Header from './components/Header'
 import HeroText from './components/HeroText'
 import InfoCard from './components/InfoCard'
@@ -53,7 +53,12 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
         : [...list, { ...item, qty: 1 }],
     )
   const addPiece = (p: Piece) => {
-    addItem({ id: p.id, name: p.title, sub: p.blurb, price: p.price, thumb: frameStyle(p.sheet, 0) })
+    const thumb = {
+      backgroundImage: `url(${p.image})`,
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
+    }
+    addItem({ id: p.id, name: p.title, sub: p.blurb, price: p.price, thumb: { ...thumb, backgroundSize: 'contain' } })
     setBump((b) => b + 1)
   }
   const addAria = () => addItem(ARIA)
@@ -127,29 +132,33 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
     {/* The cream padding is the thin frame line around the whole screen */}
     <main ref={mainRef} className="sticky top-0 flex h-svh min-h-[620px] w-full overflow-hidden bg-[#f5eee0] p-[4px]">
       <div ref={frameRef} className="relative h-full min-w-0 flex-1 overflow-hidden rounded-[28px] [container-type:inline-size] sm:rounded-[40px] lg:rounded-[56px]">
-        <img
-          src={hero}
-          alt="Walnut framed armchair in a warm, marble lined living room"
-          className="absolute inset-0 h-full w-full animate-settle object-cover"
-          style={{ objectPosition: '65% 50%' }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/25" />
+        <div data-hero-layer className="absolute inset-0">
+          <img
+            src={hero}
+            alt="Walnut framed armchair in a warm, marble lined living room"
+            className="absolute inset-0 h-full w-full animate-settle object-cover"
+            style={{ objectPosition: '65% 50%' }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/25" />
 
-        <HeroText lifted={searchLift} />
-        <InfoCard />
+          <HeroText lifted={searchLift} />
+          <InfoCard />
+        </div>
         {/* Next section's backdrop: starts as the info card, then stretches and spreads (clipped
             each frame by useScrollStory) */}
         <div ref={sheetRef} aria-hidden className="pointer-events-none invisible absolute inset-0 z-[21]" />
         <Collection onAdd={addPiece} />
-        {/* Product card drops down and fades as you scroll */}
-        <div
-          className="story-prod pointer-events-none absolute inset-0 z-20 [&>*]:pointer-events-auto"
-          style={{
-            opacity: 'calc(1 - var(--prod, 0))',
-            transform: 'translateY(calc(var(--prod, 0) * 26vh))',
-          }}
-        >
-          <ProductCard status={status} onToggleCart={toggleCart} />
+        <div data-hero-layer>
+          {/* Product card drops down and fades as you scroll */}
+          <div
+            className="story-prod pointer-events-none absolute inset-0 z-20 [&>*]:pointer-events-auto"
+            style={{
+              opacity: 'calc(1 - var(--prod, 0))',
+              transform: 'translateY(calc(var(--prod, 0) * 26vh))',
+            }}
+          >
+            <ProductCard status={status} onToggleCart={toggleCart} />
+          </div>
         </div>
         <Header
           cartOpen={cartOpen || inCollection || items.length > 0}

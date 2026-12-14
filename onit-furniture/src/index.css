@@ -170,3 +170,13 @@ html[data-intro-hold] {
 .story-dock-on [data-rail-pill] {
   visibility: hidden;
 }
+
+/* Lighter scrolling: the headline's blur is off while the page is moving, and once the next section
+   covers the hero, the hero is not painted at all */
+.story-moving .hero-blur {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.story-covered [data-hero-layer] {
+  visibility: hidden;
+}

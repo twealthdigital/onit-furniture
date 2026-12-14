@@ -337,7 +337,7 @@ export default function SideRail({ onSearchLift }: { onSearchLift?: (lifted: boo
         {/* Profile, alerts and settings share one pill, then the sweep into the bottom edge */}
         <div
           data-rail-pill
-          className="pointer-events-auto relative -mb-11 flex w-[104px] flex-col items-center rounded-t-[52px] bg-[var(--cream,#f5eee0)] pb-2 pl-1 pt-3.5"
+          className="pointer-events-auto relative z-10 -mb-11 flex w-[104px] flex-col items-center rounded-t-[52px] bg-[var(--cream,#f5eee0)] pb-2 pl-1 pt-3.5"
         >
           <div data-rail-icons className="flex flex-col items-center gap-2.5">
             <button

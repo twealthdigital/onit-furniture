@@ -42,7 +42,30 @@ export function useScrollStory(
     let raf = 0
     let inside = false
 
-    const setVar = (k: string, v: string | number) => main.style.setProperty(k, String(v))
+    // Only touch the page when a value really changes
+    const seen = new Map<string, string>()
+    const changed = (key: string, v: string) => {
+      if (seen.get(key) === v) return false
+      seen.set(key, v)
+      return true
+    }
+    const setVar = (k: string, v: number) => {
+      const s = v.toFixed(3)
+      if (changed(k, s)) main.style.setProperty(k, s)
+    }
+    const css = (el: HTMLElement, k: string, v: string) => {
+      if (changed(`${el.tagName}.${k}`, v)) el.style.setProperty(k, v)
+    }
+
+    // Layout is measured once per scroll away from the top (and after a resize), not every frame
+    type Box = { pill: DOMRect | null; main: DOMRect; frame: DOMRect; card: DOMRect | null }
+    let box: Box | null = null
+    const measure = (): Box => ({
+      pill: main.querySelector('[data-rail-pill]')?.getBoundingClientRect() ?? null,
+      main: main.getBoundingClientRect(),
+      frame: frame.getBoundingClientRect(),
+      card: frame.querySelector('[data-info-card]')?.getBoundingClientRect() ?? null,
+    })
 
     const apply = (p: number) => {
       const rail = easeIO(seg(p, 0.0, 0.24))
@@ -73,35 +96,40 @@ export function useScrollStory(
         onSection(next)
       }
 
+      main.classList.toggle('story-moving', p > 0.001)
+      main.classList.toggle('story-covered', p > 0.86)
+
+      if (p < 0.0005) box = null
+      box ??= measure()
+
       // The dock: from exactly over the hero's profile pill to a free-standing tall pill
-      const pill = main.querySelector('[data-rail-pill]') as HTMLElement | null
-      const q = pill?.getBoundingClientRect()
+      const q = box.pill
       const on = p > 0.0005 && !!q && q.width > 2
       main.classList.toggle('story-dock-on', on)
-      dock.style.visibility = on ? 'visible' : 'hidden'
+      css(dock, 'visibility', on ? 'visible' : 'hidden')
       if (on && q) {
-        const m = main.getBoundingClientRect()
+        const m = box.main
         const g = Math.max(0, grow)
         const height = lerp(lerp(q.height, 188, down), 431, g)
         const r = lerp(52, 38, down)
-        dock.style.left = `${lerp(q.left - m.left, 18, down)}px`
-        dock.style.width = `${lerp(q.width, 76, down)}px`
-        dock.style.bottom = `${lerp(m.bottom - q.bottom, 18, down)}px`
-        dock.style.height = `${height}px`
-        dock.style.borderRadius = `${r}px ${r}px ${38 * down}px ${38 * down}px`
-        dock.style.boxShadow = `0 18px 40px -18px rgba(0,0,0,${0.6 * down})`
-        dock.style.setProperty('--pad', `${lerp(8, 15, down)}px`)
-        dock.style.setProperty('--nudge', `${2 * (1 - down)}px`)
+        const px = (v: number) => `${v.toFixed(1)}px`
+        css(dock, 'left', px(lerp(q.left - m.left, 18, down)))
+        css(dock, 'width', px(lerp(q.width, 76, down)))
+        css(dock, 'bottom', px(lerp(m.bottom - q.bottom, 18, down)))
+        css(dock, 'height', px(height))
+        css(dock, 'border-radius', `${px(r)} ${px(r)} ${px(38 * down)} ${px(38 * down)}`)
+        css(dock, 'box-shadow', `0 18px 40px -18px rgba(0,0,0,${(0.6 * down).toFixed(2)})`)
+        css(dock, '--pad', px(lerp(8, 15, down)))
+        css(dock, '--nudge', px(2 * (1 - down)))
         for (let i = 0; i < 4; i++) {
-          dock.style.setProperty(`--in${i}`, String(easeIO(seg(p, 0.56 + i * 0.05, 0.72 + i * 0.05))))
+          css(dock, `--in${i}`, easeIO(seg(p, 0.56 + i * 0.05, 0.72 + i * 0.05)).toFixed(3))
         }
       }
 
       // The sheet: starts exactly as the "Find The Perfect Piece" card, stretches up, spreads
       // over the whole frame and darkens
-      const f = frame.getBoundingClientRect()
-      const cardEl = frame.querySelector('[data-info-card]') as HTMLElement | null
-      const r = cardEl?.getBoundingClientRect()
+      const f = box.frame
+      const r = box.card
       let ct = f.height
       let cl = 0
       let cr = 0
@@ -118,16 +146,22 @@ export function useScrollStory(
       }
       const k = 1 - fill
       const c = CREAM.map((v, i) => Math.round(lerp(v, DARK[i], fill)))
-      sheet.style.background = `rgb(${c[0]},${c[1]},${c[2]})`
-      sheet.style.clipPath = `inset(${ct * (1 - card)}px ${cr * k}px ${cb * k}px ${cl * k}px round ${rt * k}px ${rt * k}px 0px ${rbl * k}px)`
-      sheet.style.visibility = card > 0.001 ? 'visible' : 'hidden'
+      const px = (v: number) => `${v.toFixed(1)}px`
+      css(sheet, 'background-color', `rgb(${c[0]},${c[1]},${c[2]})`)
+      css(sheet, 'clip-path', `inset(${px(ct * (1 - card))} ${px(cr * k)} ${px(cb * k)} ${px(cl * k)} round ${px(rt * k)} ${px(rt * k)} 0px ${px(rbl * k)})`)
+      css(sheet, 'visibility', card > 0.001 ? 'visible' : 'hidden')
     }
 
-    const tick = () => {
-      cur += (target - cur) * 0.1
+    let last = 0
+    const tick = (now: number) => {
+      // Same glide at any frame rate, so a slow frame does not make it trail behind
+      const dt = last ? Math.min(64, now - last) : 16.7
+      last = now
+      cur += (target - cur) * (1 - Math.pow(0.86, dt / 16.7))
       if (Math.abs(target - cur) < 0.0004) cur = target
       apply(cur)
       raf = cur === target ? 0 : requestAnimationFrame(tick)
+      if (!raf) last = 0
     }
     const readTarget = () => {
       const max = wrap.offsetHeight - window.innerHeight
@@ -145,14 +179,21 @@ export function useScrollStory(
     cur = target
     apply(cur)
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
+    const onResize = () => {
+      box = null
+      onScroll()
+    }
+    window.addEventListener('resize', onResize)
     // The frame changes width while the cart panel slides, keep the sheets on the layout
-    const ro = new ResizeObserver(() => apply(cur))
+    const ro = new ResizeObserver(() => {
+      box = null
+      apply(cur)
+    })
     ro.observe(frame)
 
     return () => {
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
+      window.removeEventListener('resize', onResize)
       ro.disconnect()
       cancelAnimationFrame(raf)
     }
