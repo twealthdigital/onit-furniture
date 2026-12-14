@@ -13,6 +13,7 @@ export default function AddToBag({
   size = 'sm',
   tone = 'cream',
   compact = false,
+  withText = false,
 }: {
   imgRef: RefObject<HTMLImageElement>
   onAdd: () => void
@@ -21,6 +22,8 @@ export default function AddToBag({
   tone?: 'cream' | 'dark'
   // Just a round "+" (a tick once added), for tight cards
   compact?: boolean
+  // "Add to cart" text followed by the "+" icon
+  withText?: boolean
 }) {
   const [status, setStatus] = useState<Status>('idle')
   const alive = useRef(true)
@@ -46,7 +49,7 @@ export default function AddToBag({
   }
   const busy = status === 'loading' || status === 'flying'
   const h = size === 'lg' ? 'h-12' : 'h-10'
-  const w = compact ? 'w-10' : size === 'lg' ? 'w-[152px]' : 'w-[112px]'
+  const w = withText ? 'w-[170px]' : compact ? 'w-10' : size === 'lg' ? 'w-[152px]' : 'w-[112px]'
   const circle = size === 'lg' ? 'w-12' : 'w-10'
   const text = tone === 'dark' ? 'bg-[#2f1d10] text-[#f5eee0] hover:bg-[#44291a]' : 'bg-[#f5eee0] text-[#2f1d10] hover:bg-white'
 
@@ -74,7 +77,12 @@ export default function AddToBag({
         ) : (
           <>
             {status === 'added' && <Check size={14} strokeWidth={2.6} />}
-            {compact ? status !== 'added' && <Plus size={18} strokeWidth={2.6} /> : status === 'added' ? 'Added' : 'Add to bag'}
+            {withText ? (
+              <>
+                {status === 'added' ? 'Added' : 'Add to cart'}
+                {status !== 'added' && <Plus size={18} strokeWidth={2.6} />}
+              </>
+            ) : compact ? status !== 'added' && <Plus size={18} strokeWidth={2.6} /> : status === 'added' ? 'Added' : 'Add to bag'}
           </>
         )}
       </button>

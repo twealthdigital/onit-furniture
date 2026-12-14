@@ -75,7 +75,7 @@ function ShopCard({
   return (
     <article
       className={`sec-item group relative flex min-h-[220px] min-w-0 ${row ? 'flex-col sm:flex-row' : 'flex-col'} overflow-hidden rounded-[34px] bg-white p-3 text-[#2f1d10] shadow-[0_14px_40px_-22px_rgba(0,0,0,0.7)] max-xl:col-span-1 ${span(index, total)}`}
-      style={{ ['--d' as string]: 0.06 + Math.min(index, 8) * 0.05 }}
+      style={{ ['--d' as string]: 0.06 + Math.min(index, row ? 2 : 8) * 0.05 }}
     >
       <div
         className={`relative overflow-hidden rounded-[26px] ${
@@ -94,25 +94,40 @@ function ShopCard({
         />
       </div>
       {big && <GlassPanel shown={rise} />}
-      <div className={`flex items-end justify-between gap-3 px-2 pb-1 pt-3 ${row ? 'sm:flex-1 sm:flex-col sm:items-start sm:justify-end sm:p-6' : ''}`}>
-        <div className="min-w-0">
-          <h3
-            className={`font-extrabold leading-tight tracking-[-0.03em] ${
-              big ? 'text-[clamp(1.3rem,2.1cqw,2.4rem)]' : 'text-[clamp(1rem,1.25cqw,1.5rem)]'
-            }`}
-          >
-            {item.title}
-          </h3>
-          {big && <p className="mt-0.5 truncate text-[clamp(11px,0.9cqw,15px)] font-bold text-[#2f1d10]/55">{item.blurb}</p>}
-          <p
-            className={`mt-1 font-extrabold tracking-[-0.03em] ${
-              big ? 'text-[clamp(1.3rem,1.9cqw,2.3rem)]' : 'text-[clamp(1rem,1.2cqw,1.5rem)]'
-            }`}
-          >
-            {naira(item.price)}
-          </p>
+      <div className={row ? 'flex min-w-0 flex-col sm:flex-1 sm:pl-3' : ''}>
+        {row && item.extras && (
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:mt-0 sm:flex-1">
+            {item.extras.map((src, k) => (
+              <div key={k} className="relative aspect-[3/4] overflow-hidden rounded-[22px] bg-[#f2efe9] sm:aspect-auto sm:min-h-[150px]">
+                <img src={src} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+              </div>
+            ))}
+          </div>
+        )}
+        <div className={`flex items-end justify-between gap-3 px-2 pb-1 pt-3 ${row ? 'sm:pt-5' : ''}`}>
+          <div className="min-w-0">
+            <h3
+              className={`font-extrabold leading-tight tracking-[-0.03em] ${
+                big
+                  ? 'text-[clamp(1.3rem,2.1cqw,2.4rem)]'
+                  : row
+                    ? 'text-[clamp(1.8rem,3.2cqw,3.6rem)]'
+                    : 'text-[clamp(1rem,1.25cqw,1.5rem)]'
+              }`}
+            >
+              {item.title}
+            </h3>
+            {big && <p className="mt-0.5 truncate text-[clamp(11px,0.9cqw,15px)] font-bold text-[#2f1d10]/55">{item.blurb}</p>}
+            <p
+              className={`mt-1 font-extrabold tracking-[-0.03em] ${
+                big ? 'text-[clamp(1.3rem,1.9cqw,2.3rem)]' : row ? 'text-[clamp(1.4rem,2.2cqw,2.6rem)]' : 'text-[clamp(1rem,1.2cqw,1.5rem)]'
+              }`}
+            >
+              {naira(item.price)}
+            </p>
+          </div>
+          <AddToBag imgRef={img} tone="dark" compact={!row} withText={row} label={`Add ${item.title} to bag`} onAdd={() => onAdd(item)} />
         </div>
-        <AddToBag imgRef={img} tone="dark" compact label={`Add ${item.title} to bag`} onAdd={() => onAdd(item)} />
       </div>
     </article>
   )
