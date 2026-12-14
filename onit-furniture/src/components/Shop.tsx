@@ -8,12 +8,12 @@ function ShopCard({ item, index, onAdd }: { item: Product; index: number; onAdd:
   const img = useRef<HTMLImageElement>(null)
   return (
     <article
-      className="sec-item group flex min-w-0 flex-col rounded-[28px] bg-[#2a1a10] p-3 text-[#f5eee0] shadow-[0_10px_30px_-18px_rgba(0,0,0,0.8)] ring-1 ring-[#f5eee0]/10"
+      className="sec-item group flex min-w-0 flex-col rounded-[28px] bg-white p-3 text-[#2f1d10] shadow-[0_10px_30px_-18px_rgba(47,29,16,0.45)] ring-1 ring-[#2f1d10]/10"
       style={{ ['--d' as string]: 0.06 + Math.min(index, 8) * 0.04 }}
     >
       <div
         className="relative aspect-[4/5] overflow-hidden rounded-[20px]"
-        style={{ background: 'linear-gradient(180deg,#f3ece0,#ddd2bf)' }}
+        style={{ background: 'radial-gradient(closest-side, rgba(255,214,160,0.3), rgba(255,214,160,0) 100%)' }}
       >
         <img
           ref={img}
@@ -26,10 +26,10 @@ function ShopCard({ item, index, onAdd }: { item: Product; index: number; onAdd:
         />
       </div>
       <h3 className="mt-3 text-[clamp(0.9rem,1.1cqw,1.1rem)] font-bold leading-tight tracking-[-0.01em]">{item.title}</h3>
-      <p className="mt-0.5 text-[12px] font-medium text-[#f5eee0]/60">{item.blurb}</p>
+      <p className="mt-0.5 text-[12px] font-medium text-[#2f1d10]/55">{item.blurb}</p>
       <div className="mt-3 flex items-center justify-between gap-2">
         <span className="text-[clamp(1rem,1.25cqw,1.3rem)] font-extrabold tracking-[-0.02em]">{naira(item.price)}</span>
-        <AddToBag imgRef={img} tone="cream" compact label={`Add ${item.title} to bag`} onAdd={() => onAdd(item)} />
+        <AddToBag imgRef={img} tone="dark" compact label={`Add ${item.title} to bag`} onAdd={() => onAdd(item)} />
       </div>
     </article>
   )
