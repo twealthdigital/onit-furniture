@@ -34,6 +34,9 @@ function Card({
           </span>
           <span className="text-[11px] font-semibold text-ink/45">0{index + 1}</span>
         </span>
+        <span className="mt-1.5 text-[clamp(0.66rem,0.76cqw,0.85rem)] font-medium leading-snug text-ink/60">
+          {piece.blurb}
+        </span>
         <span className="my-2 block min-h-0 flex-1">
           <img
             src={piece.image}
