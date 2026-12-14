@@ -68,27 +68,33 @@ function ShopCard({
 }) {
   const img = useRef<HTMLImageElement>(null)
   const big = index === 0
+  // Wide cards further down hold the piece beside its details, so tall pieces (the lamp) get a big,
+  // properly proportioned photo instead of a sliver
+  const row = index >= 3
+  const photo = item.photo ?? item.image
   return (
     <article
-      className={`sec-item group relative flex min-h-[220px] min-w-0 flex-col overflow-hidden rounded-[34px] bg-white p-3 text-[#2f1d10] shadow-[0_14px_40px_-22px_rgba(0,0,0,0.7)] max-xl:col-span-1 ${span(index, total)}`}
+      className={`sec-item group relative flex min-h-[220px] min-w-0 ${row ? 'flex-col sm:flex-row' : 'flex-col'} overflow-hidden rounded-[34px] bg-white p-3 text-[#2f1d10] shadow-[0_14px_40px_-22px_rgba(0,0,0,0.7)] max-xl:col-span-1 ${span(index, total)}`}
       style={{ ['--d' as string]: 0.06 + Math.min(index, 8) * 0.05 }}
     >
       <div
-        className="relative min-h-[120px] flex-1 overflow-hidden rounded-[26px]"
-        style={{ background: 'radial-gradient(closest-side, rgba(255,214,160,0.35), rgba(255,214,160,0) 100%), #f2efe9' }}
+        className={`relative overflow-hidden rounded-[26px] ${
+          row ? 'h-[clamp(320px,52vh,560px)] w-full sm:w-[46%] sm:shrink-0' : 'min-h-[160px] flex-1'
+        }`}
+        style={{ background: item.photoBg ?? '#f2efe9' }}
       >
         <img
           ref={img}
-          src={item.image}
+          src={photo}
           alt={item.title}
           draggable={false}
           className={`absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105 ${
-            item.id === 'aria' ? 'object-cover' : 'object-contain p-4'
+            item.id === 'aria' || row ? 'object-cover' : 'object-contain'
           }`}
         />
       </div>
       {big && <GlassPanel shown={rise} />}
-      <div className="flex items-end justify-between gap-3 px-2 pb-1 pt-3">
+      <div className={`flex items-end justify-between gap-3 px-2 pb-1 pt-3 ${row ? 'sm:flex-1 sm:flex-col sm:items-start sm:justify-end sm:p-6' : ''}`}>
         <div className="min-w-0">
           <h3
             className={`font-extrabold leading-tight tracking-[-0.03em] ${
@@ -150,7 +156,7 @@ export default function Shop({
         live ? 'overflow-y-auto' : 'overflow-hidden'
       }`}
     >
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(24,minmax(0,1fr))] xl:auto-rows-[minmax(clamp(220px,24vh,270px),auto)] xl:gap-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(24,minmax(0,1fr))] xl:auto-rows-[minmax(clamp(300px,36vh,400px),auto)] xl:gap-4">
         {/* The title container: big bold "shop" with the categories as bold pills */}
         <div
           className="sec-item flex min-w-0 flex-col justify-between rounded-[34px] bg-[#ececec] p-[clamp(1rem,1.4cqw,1.75rem)] max-xl:min-h-[200px] sm:col-span-2 xl:col-[span_10]"
