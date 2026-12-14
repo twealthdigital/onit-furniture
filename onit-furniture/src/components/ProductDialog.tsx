@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Palette, Ruler, TreePine, Truck, X } from 'lucide-react'
 import AddToBag from './AddToBag'
@@ -13,7 +13,7 @@ export default function ProductDialog({
   item,
   from,
   to,
-  onClose,
+  onClose: onDone,
   onAdd,
 }: {
   item: Product
@@ -23,6 +23,14 @@ export default function ProductDialog({
   onAdd: (p: Product) => void
 }) {
   const [shown, setShown] = useState(false)
+  const closing = useRef(false)
+  // Plays the opening backwards (box shrinks to the card, page sharpens) and only then goes away
+  const onClose = useCallback(() => {
+    if (closing.current) return
+    closing.current = true
+    setShown(false)
+    window.setTimeout(onDone, 650)
+  }, [onDone])
   const img = useRef<HTMLImageElement>(null)
   const d = details[item.id]
   const photo = item.photo ?? item.image
