@@ -8,7 +8,7 @@ function ShopCard({ item, index, onAdd }: { item: Product; index: number; onAdd:
   const img = useRef<HTMLImageElement>(null)
   return (
     <article
-      className="sec-item group flex min-w-0 flex-col rounded-[28px] bg-white p-3 text-[#2f1d10] shadow-[0_10px_30px_-18px_rgba(47,29,16,0.45)] ring-1 ring-[#2f1d10]/10"
+      className="sec-item group flex min-w-0 flex-col rounded-[28px] bg-white p-3 shadow-[0_10px_30px_-18px_rgba(47,29,16,0.45)] ring-1 ring-[#2f1d10]/10"
       style={{ ['--d' as string]: 0.06 + Math.min(index, 8) * 0.04 }}
     >
       <div
@@ -60,12 +60,12 @@ export default function Shop({
       data-page
       aria-label="Shop"
       aria-hidden={!open}
-      style={{ ...sheet, ['--ink' as string]: '245 238 224' }}
-      className={`absolute inset-0 z-[29] px-5 pb-6 pt-[216px] text-[#f5eee0] [scrollbar-width:none] sm:px-8 sm:pt-[170px] xl:pl-[112px] xl:pr-8 xl:pt-[92px] [&::-webkit-scrollbar]:hidden ${
+      style={sheet}
+      className={`absolute inset-0 z-[29] bg-[#f5eee0] px-5 pb-6 pt-[216px] text-[#2f1d10] [scrollbar-width:none] sm:px-8 sm:pt-[170px] xl:pl-[112px] xl:pr-8 xl:pt-[92px] [&::-webkit-scrollbar]:hidden ${
         live ? 'overflow-y-auto' : 'overflow-hidden'
       }`}
     >
-      <div className="sec-item">
+      <div className="sec-item text-[#f5eee0]">
         <h2 className="text-[clamp(2.4rem,min(6.4cqw,12vh),7rem)] font-extrabold leading-[0.95] tracking-[-0.055em]">
           shop
         </h2>

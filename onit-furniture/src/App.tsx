@@ -160,7 +160,8 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
   useEffect(() => {
     const m = mainRef.current
     if (!m) return
-    m.classList.toggle('theme-brown', view === 'categories' || view === 'shop')
+    m.classList.toggle('theme-brown', view === 'categories')
+    m.classList.toggle('theme-sand', view === 'shop')
   }, [view])
 
   // Every icon / button that opens a section glides the page to it
