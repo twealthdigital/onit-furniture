@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { X } from 'lucide-react'
 import FlowPage, { type FlowItem, type Insets } from './FlowPage'
 import AddToBag from './AddToBag'
@@ -89,8 +89,8 @@ function Detail({
 }
 
 // Categories: the tilted carousel, and each piece opens into its details. It is a scroll section:
-// `slide` is the transform that slides it up over the collection.
-export default function CategoriesPage({ open, slide, onAdd }: { open: boolean; slide: string; onAdd: (p: Product) => void }) {
+// `sheet` grows it out of a card over the collection.
+export default function CategoriesPage({ open, sheet, onAdd }: { open: boolean; sheet: CSSProperties; onAdd: (p: Product) => void }) {
   const [detail, setDetail] = useState<{ p: Product; from: Insets } | null>(null)
   const [shown, setShown] = useState(false)
   const timer = useRef(0)
@@ -130,7 +130,7 @@ export default function CategoriesPage({ open, slide, onAdd }: { open: boolean; 
   }, [detail])
 
   return (
-    <FlowPage open={open} slide={slide} title="Categories" items={items} pickIcon="bag" paused={!!detail} onPick={pick}>
+    <FlowPage open={open} sheet={sheet} title="Categories" items={items} pickIcon="bag" paused={!!detail} onPick={pick}>
       {detail && <Detail product={detail.p} from={detail.from} shown={shown} onClose={close} onAdd={onAdd} />}
     </FlowPage>
   )

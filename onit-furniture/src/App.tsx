@@ -15,6 +15,7 @@ import SideRail from './components/SideRail'
 import hero from './assets/hero-chair-night.webp'
 import { useScrollStory } from './useScrollStory'
 import { EXTRA, scrollToStory } from './scrollStory'
+import { sheetStyle } from './sheet'
 
 const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms))
 // The hero chair, cropped from the hero photo (chair box as fractions of the image)
@@ -44,6 +45,8 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
   // Past the hero -> collection story the page keeps scrolling: 0 = collection, 1 = categories, 2 = shop
   const [stage, setStage] = useState(0)
   const [shopLive, setShopLive] = useState(false)
+  const [on1, setOn1] = useState(false)
+  const [on2, setOn2] = useState(false)
   const [shopCat, setShopCat] = useState<string | null>(null)
   const cartRef = useRef<HTMLButtonElement>(null)
   const captureRef = useRef<MaskCaptureHandle>(null)
@@ -57,31 +60,55 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
   // The section the page is on right now (null while still on the hero)
   const view: View | null = inCollection ? (['collections', 'categories', 'shop'] as const)[stage] : null
 
-  // Beyond the story, scrolling slides the categories up over the collection, then the shop over
-  // the categories: --sec runs from 0 to EXTRA while those screens go by
+  // Beyond the story the page keeps scrolling for EXTRA more screens: the categories grow out of a
+  // card over the collection, then the shop over the categories (--e1 / --e2, 0..1). The progress
+  // is smoothed like the hero story, so it glides instead of following the wheel step by step.
   useEffect(() => {
     const main = mainRef.current
     const wrap = wrapRef.current
     if (!main || !wrap) return
-    let last = ''
+    const clamp = (v: number) => Math.min(1, Math.max(0, v))
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let target = 0
+    let cur = 0
+    let raf = 0
+    let last = 0
+    const paint = () => {
+      main.style.setProperty('--e1', ease(clamp(cur)).toFixed(4))
+      main.style.setProperty('--e2', ease(clamp(cur - 1)).toFixed(4))
+      setOn1(cur > 0.002)
+      setOn2(cur > 1.002)
+    }
+    const tick = (now: number) => {
+      const dt = last ? Math.min(64, now - last) : 16.7
+      last = now
+      cur += (target - cur) * (1 - Math.pow(0.86, dt / 16.7))
+      if (Math.abs(target - cur) < 0.0004) cur = target
+      paint()
+      raf = cur === target ? 0 : requestAnimationFrame(tick)
+      if (!raf) last = 0
+    }
     const update = () => {
       const vh = window.innerHeight
       const storyEnd = wrap.offsetHeight - vh - EXTRA * vh
-      const ex = Math.min(EXTRA, Math.max(0, (window.scrollY - storyEnd) / vh))
-      const s = ex.toFixed(3)
-      if (s !== last) {
-        last = s
-        main.style.setProperty('--sec', s)
-      }
-      setStage(ex < 0.5 ? 0 : ex < 1.5 ? 1 : 2)
-      setShopLive(ex > 1.97)
+      target = Math.min(EXTRA, Math.max(0, (window.scrollY - storyEnd) / vh))
+      setStage(target < 0.5 ? 0 : target < 1.5 ? 1 : 2)
+      setShopLive(target > 1.97)
+      if (reduce) {
+        cur = target
+        paint()
+      } else if (!raf) raf = requestAnimationFrame(tick)
     }
     update()
+    cur = target
+    paint()
     window.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
     return () => {
       window.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
+      cancelAnimationFrame(raf)
     }
   }, [])
 
@@ -205,13 +232,13 @@ export default function App({ logoVisible = true }: { logoVisible?: boolean }) {
         <Collection onAdd={addPiece} />
         <CategoriesPage
           open={view === 'categories'}
-          slide="translateY(calc((1 - clamp(0, var(--sec, 0), 1)) * 100%))"
+          sheet={sheetStyle('--e1', on1, '--e2')}
           onAdd={addProduct}
         />
         <Shop
           open={view === 'shop'}
           live={shopLive}
-          slide="translateY(calc((1 - clamp(0, var(--sec, 0) - 1, 1)) * 100%))"
+          sheet={sheetStyle('--e2', on2)}
           category={shopCat}
           onCategory={setShopCat}
           onAdd={addProduct}

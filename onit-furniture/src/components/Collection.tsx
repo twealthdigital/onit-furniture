@@ -116,6 +116,7 @@ export default function Collection({ onAdd }: { onAdd: (piece: Piece) => void })
     <section
       id="collection"
       aria-label="New collection"
+      style={{ opacity: 'calc(1 - var(--e1, 0) * 1.5)', translate: '0 calc(var(--e1, 0) * -4vh)' }}
       className="story-collection absolute inset-0 z-[25] flex flex-col px-5 pb-4 pt-[216px] text-[#f5eee0] sm:px-8 sm:pt-[170px] xl:grid xl:grid-cols-2 xl:grid-rows-[auto_auto_minmax(0,1fr)] xl:gap-x-6 xl:pb-6 xl:pl-[112px] xl:pr-8 xl:pt-[92px]"
     >
       <div className="story-item xl:col-start-2 xl:row-start-1">

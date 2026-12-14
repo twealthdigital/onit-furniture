@@ -1,17 +1,15 @@
-import { useRef } from 'react'
+import { useRef, type CSSProperties } from 'react'
 import AddToBag from './AddToBag'
 import { catalog, categories, type Product } from '../pieces'
 
 const naira = (n: number) => `₦${n.toLocaleString('en-NG')}`
 
-function ShopCard({ item, index, open, onAdd }: { item: Product; index: number; open: boolean; onAdd: (p: Product) => void }) {
+function ShopCard({ item, index, onAdd }: { item: Product; index: number; onAdd: (p: Product) => void }) {
   const img = useRef<HTMLImageElement>(null)
   return (
     <article
-      className={`group flex min-w-0 flex-col rounded-[28px] bg-white p-3 shadow-[0_10px_30px_-18px_rgba(47,29,16,0.45)] ring-1 ring-[#2f1d10]/10 transition-[opacity,translate] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        open ? 'translate-y-0 opacity-100 duration-700' : 'translate-y-8 opacity-0 duration-300'
-      }`}
-      style={{ transitionDelay: open ? `${0.12 + index * 0.07}s` : '0s' }}
+      className="sec-item group flex min-w-0 flex-col rounded-[28px] bg-white p-3 shadow-[0_10px_30px_-18px_rgba(47,29,16,0.45)] ring-1 ring-[#2f1d10]/10"
+      style={{ ['--d' as string]: 0.06 + Math.min(index, 8) * 0.04 }}
     >
       <div
         className="relative aspect-[4/5] overflow-hidden rounded-[20px]"
@@ -38,18 +36,18 @@ function ShopCard({ item, index, open, onAdd }: { item: Product; index: number; 
 }
 
 // The shop: every piece in one place, filtered by category. It is the last scroll section:
-// `slide` slides it up over the categories, and once it is fully in (`live`) its own list scrolls.
+// `sheet` grows it out of a card over the categories, and once it is fully in (`live`) its own list scrolls.
 export default function Shop({
   open,
   live,
-  slide,
+  sheet,
   category,
   onCategory,
   onAdd,
 }: {
   open: boolean
   live: boolean
-  slide: string
+  sheet: CSSProperties
   category: string | null
   onCategory: (c: string | null) => void
   onAdd: (p: Product) => void
@@ -62,12 +60,12 @@ export default function Shop({
       data-page
       aria-label="Shop"
       aria-hidden={!open}
-      style={{ transform: slide, willChange: 'transform' }}
+      style={sheet}
       className={`absolute inset-0 z-[29] bg-[#f5eee0] px-5 pb-6 pt-[216px] text-[#2f1d10] [scrollbar-width:none] sm:px-8 sm:pt-[170px] xl:pl-[112px] xl:pr-8 xl:pt-[92px] [&::-webkit-scrollbar]:hidden ${
         live ? 'overflow-y-auto' : 'overflow-hidden'
       }`}
     >
-      <div>
+      <div className="sec-item">
         <h2 className="text-[clamp(2.4rem,min(6.4cqw,12vh),7rem)] font-extrabold leading-[0.95] tracking-[-0.055em]">
           shop
         </h2>
@@ -90,7 +88,7 @@ export default function Shop({
 
       <div className="mt-6 grid grid-cols-2 gap-3 pb-2 sm:grid-cols-3 xl:grid-cols-5 xl:gap-[0.9cqw]">
         {items.map((item, i) => (
-          <ShopCard key={item.id} item={item} index={i} open={open} onAdd={onAdd} />
+          <ShopCard key={item.id} item={item} index={i} onAdd={onAdd} />
         ))}
       </div>
     </section>

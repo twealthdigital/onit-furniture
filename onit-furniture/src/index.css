@@ -173,6 +173,13 @@ html[data-intro-hold] {
     translate 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Content of the categories / shop sections arrives piece by piece once their sheet has spread */
+.sec-item {
+  --k: clamp(0, calc((var(--e, 0) - 0.5 - var(--d, 0)) * 3), 1);
+  opacity: var(--k);
+  translate: 0 calc((1 - var(--k)) * 44px);
+}
+
 /* Once scrolling starts, the travelling dock stands in for the hero's profile pill */
 .story-dock-on [data-rail-pill] {
   visibility: hidden;

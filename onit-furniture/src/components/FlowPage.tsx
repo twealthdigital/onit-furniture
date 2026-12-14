@@ -31,7 +31,7 @@ export default function FlowPage({
   items,
   pickIcon,
   paused = false,
-  slide,
+  sheet,
   onPick,
   children,
 }: {
@@ -40,8 +40,8 @@ export default function FlowPage({
   items: FlowItem[]
   pickIcon: 'bag' | 'arrow'
   paused?: boolean
-  // When given, the page is a scroll section: it is placed by this transform instead of fading in
-  slide?: string
+  // When given, the page is a scroll section: it grows out of a card (see sheetStyle) instead of fading in
+  sheet?: CSSProperties
   onPick: (item: FlowItem, from: Insets, index: number) => void
   children?: ReactNode
 }) {
@@ -88,16 +88,16 @@ export default function FlowPage({
       data-page
       aria-label={title}
       aria-hidden={!open}
-      style={slide ? ({ transform: slide, willChange: 'transform' } as CSSProperties) : undefined}
+      style={sheet}
       className={`absolute inset-0 z-[28] flex flex-col overflow-hidden bg-[#f2f2f2] px-5 pb-5 pt-[216px] text-[#222] sm:px-8 sm:pt-[170px] xl:pl-[112px] xl:pr-8 xl:pt-[100px] ${
-        slide
+        sheet
           ? ''
           : `transition-[opacity,transform,visibility] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               open ? 'visible translate-y-0 opacity-100' : 'invisible translate-y-6 opacity-0'
             }`
       }`}
     >
-      <div>
+      <div className="sec-item">
         <h2 className="text-[clamp(13px,1.15cqw,18px)] font-normal uppercase tracking-[0.03em] text-[#2a2a2a]">{title}</h2>
         <p className="mt-2 flex flex-wrap gap-y-1 text-[clamp(10px,0.75cqw,12px)] text-[#b9b9b9]">
           {crumbs.map((c, k) => (
@@ -118,7 +118,8 @@ export default function FlowPage({
 
       {/* The cards: --h is the height of the centre card */}
       <div
-        className="relative min-h-0 flex-1 [container-type:size]"
+        className="sec-item relative min-h-0 flex-1 [container-type:size]"
+        style={{ ['--d' as string]: 0.08 }}
         onPointerEnter={(e) => e.pointerType === 'mouse' && setHold(true)}
         onPointerLeave={() => setHold(false)}
       >
@@ -195,7 +196,7 @@ export default function FlowPage({
         </div>
       </div>
 
-      <div className="flex justify-center gap-2 pt-2">
+      <div className="sec-item flex justify-center gap-2 pt-2" style={{ ['--d' as string]: 0.16 }}>
         <button
           type="button"
           aria-label="Previous"
